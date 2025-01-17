@@ -1,4 +1,13 @@
-export const dcCensusTractsData = {
+import { Feature, FeatureCollection, Polygon } from 'geojson';
+
+interface CensusTractProperties {
+  TRACT: string;
+  poverty_rate: number;
+  median_income: number;
+  population: number;
+}
+
+export const dcCensusTractsData: FeatureCollection<Polygon, CensusTractProperties> = {
   "type": "FeatureCollection",
   "features": [
     {
@@ -20,7 +29,5 @@ export const dcCensusTractsData = {
         ]]
       }
     }
-    // Note: This is sample data for one census tract
-    // You'll need to add more features with actual DC census tract data
   ]
 };

@@ -2,9 +2,17 @@ import React, { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { dcCensusTractsData } from '../data/dcCensusTracts';
+import { Feature, FeatureCollection, Polygon } from 'geojson';
 
 interface MapProps {
   selectedIndicators?: string[];
+}
+
+interface CensusTractProperties {
+  TRACT: string;
+  poverty_rate: number;
+  median_income: number;
+  population: number;
 }
 
 const Map = ({ selectedIndicators = [] }: MapProps) => {
@@ -46,7 +54,7 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
           // Add source for DC census tracts
           map.addSource('dc-census-tracts', {
             type: 'geojson',
-            data: dcCensusTractsData
+            data: dcCensusTractsData as FeatureCollection<Polygon, CensusTractProperties>
           });
 
           // Add the choropleth layer
@@ -83,8 +91,7 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
           map.on('mousemove', 'dc-census-tracts-fill', (e) => {
             if (e.features && e.features.length > 0) {
               map.getCanvas().style.cursor = 'pointer';
-              // You can emit an event here to update the sidebar with hover data
-              const feature = e.features[0];
+              const feature = e.features[0] as Feature<Polygon, CensusTractProperties>;
               const properties = feature.properties;
               console.log('Hover data:', properties);
             }
