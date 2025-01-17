@@ -32,24 +32,30 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       );
 
       if (onHoverData && e.features[0].properties) {
-        console.log('Raw feature properties:', e.features[0].properties);
-        console.log('Selected indicators:', selectedIndicators);
-        
         const hoverData: Record<string, string> = {};
-        selectedIndicators.forEach(indicator => {
-          // Use the indicator name as-is without transformation
-          console.log(`Looking for property: "${indicator}"`);
-          const value = e.features![0].properties[indicator];
-          console.log(`Found value for ${indicator}:`, value, typeof value);
-          
+        
+        // Always include all metrics
+        METRICS.forEach(metric => {
+          const value = e.features![0].properties[metric];
           if (value !== null && value !== undefined) {
-            hoverData[indicator] = value.toString();
+            hoverData[metric] = value.toString();
           } else {
-            hoverData[indicator] = 'N/A';
+            hoverData[metric] = '0';
+          }
+        });
+
+        // Add selected indicators
+        selectedIndicators.forEach(indicator => {
+          if (INDICATORS.includes(indicator)) {
+            const value = e.features![0].properties[indicator];
+            if (value !== null && value !== undefined) {
+              hoverData[indicator] = value.toString();
+            } else {
+              hoverData[indicator] = '0';
+            }
           }
         });
         
-        console.log('Final hover data being sent:', hoverData);
         onHoverData(hoverData);
       }
     };
@@ -83,32 +89,31 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       }
 
       if (onHoverData && e.features[0].properties) {
-        console.log('Raw feature properties on click:', e.features[0].properties);
+        const clickData: Record<string, string> = {};
         
-        // Split selected indicators into metrics and indicators
-        const selectedMetrics = selectedIndicators.filter(indicator => METRICS.includes(indicator));
-        const selectedIndicatorsOnly = selectedIndicators.filter(indicator => INDICATORS.includes(indicator));
-        
-        console.log('METRICS ON CLICK - Selected metrics:', selectedMetrics);
-        console.log('METRICS ON CLICK - Selected indicators:', selectedIndicatorsOnly);
-        console.log('METRICS ON CLICK - All available properties:', Object.keys(e.features[0].properties));
-        
-        const data: Record<string, string> = {};
-        selectedIndicators.forEach(indicator => {
-          // Use the indicator name as-is without transformation
-          console.log(`Looking for clicked property: "${indicator}"`);
-          const value = e.features![0].properties[indicator];
-          console.log(`Found click value for ${indicator}:`, value, typeof value);
-          
+        // Always include all metrics
+        METRICS.forEach(metric => {
+          const value = e.features![0].properties[metric];
           if (value !== null && value !== undefined) {
-            data[indicator] = value.toString();
+            clickData[metric] = value.toString();
           } else {
-            data[indicator] = 'N/A';
+            clickData[metric] = '0';
+          }
+        });
+
+        // Add selected indicators
+        selectedIndicators.forEach(indicator => {
+          if (INDICATORS.includes(indicator)) {
+            const value = e.features![0].properties[indicator];
+            if (value !== null && value !== undefined) {
+              clickData[indicator] = value.toString();
+            } else {
+              clickData[indicator] = '0';
+            }
           }
         });
         
-        console.log('METRICS ON CLICK - Final data being sent:', data);
-        onHoverData(data);
+        onHoverData(clickData);
       }
     };
 
