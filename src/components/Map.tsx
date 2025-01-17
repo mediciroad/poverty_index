@@ -54,7 +54,7 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
           // Add source for DC census tracts
           map.addSource('dc-census-tracts', {
             type: 'geojson',
-            data: dcCensusTractsData as FeatureCollection<Polygon, CensusTractProperties>
+            data: dcCensusTractsData
           });
 
           // Add the choropleth layer
@@ -91,8 +91,7 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
           map.on('mousemove', 'dc-census-tracts-fill', (e) => {
             if (e.features && e.features.length > 0) {
               map.getCanvas().style.cursor = 'pointer';
-              const feature = e.features[0] as Feature<Polygon, CensusTractProperties>;
-              const properties = feature.properties;
+              const properties = e.features[0].properties as CensusTractProperties;
               console.log('Hover data:', properties);
             }
           });
