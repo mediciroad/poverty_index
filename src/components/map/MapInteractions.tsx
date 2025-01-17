@@ -31,10 +31,15 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       );
 
       if (onHoverData && e.features[0].properties) {
+        console.log('Raw feature properties:', e.features[0].properties);
+        console.log('Selected indicators:', selectedIndicators);
+        
         const hoverData: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
           const propertyName = indicator.toLowerCase().replace(/ /g, '_');
+          console.log(`Looking for property: ${propertyName}`);
           const value = e.features![0].properties[propertyName];
+          console.log(`Found value for ${propertyName}:`, value, typeof value);
           
           if (value !== null && value !== undefined) {
             hoverData[indicator] = value.toString();
@@ -43,8 +48,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
           }
         });
         
-        // Log the data being sent
-        console.log('Hover data being sent:', hoverData);
+        console.log('Final hover data being sent:', hoverData);
         onHoverData(hoverData);
       }
     };
@@ -78,10 +82,14 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       }
 
       if (onHoverData && e.features[0].properties) {
+        console.log('Raw feature properties on click:', e.features[0].properties);
+        
         const data: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
           const propertyName = indicator.toLowerCase().replace(/ /g, '_');
+          console.log(`Looking for clicked property: ${propertyName}`);
           const value = e.features![0].properties[propertyName];
+          console.log(`Found click value for ${propertyName}:`, value, typeof value);
           
           if (value !== null && value !== undefined) {
             data[indicator] = value.toString();
@@ -90,8 +98,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
           }
         });
         
-        // Log the data being sent
-        console.log('Click data being sent:', data);
+        console.log('Final click data being sent:', data);
         onHoverData(data);
       }
     };
