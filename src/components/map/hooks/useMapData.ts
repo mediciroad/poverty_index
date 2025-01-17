@@ -51,6 +51,14 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
 
       // Log sums for each feature
       response.data.features.forEach((feature: any, index: number) => {
+        const totalPopulation = parseFloat(feature.properties['Total population']) || 1;
+        
+        // Calculate percentages for each indicator
+        selectedIndicatorsOnly.forEach(indicator => {
+          const value = parseFloat(feature.properties[indicator]) || 0;
+          feature.properties[indicator] = ((value / totalPopulation) * 100).toFixed(1) + '%';
+        });
+        
         const indicatorSum = selectedIndicatorsOnly.reduce((sum, indicator) => {
           const value = parseFloat(feature.properties[indicator]) || 0;
           return sum + value;
@@ -66,10 +74,13 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
         feature.properties.sum = indicatorSum;
         feature.properties.has_data = indicatorSum !== null;
 
-        // Add all metrics to properties for hover/click display
+        // Convert metrics to percentages where applicable
         selectedMetrics.forEach(metric => {
           if (!(metric in feature.properties)) {
-            feature.properties[metric] = 0;
+            feature.properties[metric] = '0%';
+          } else if (metric !== 'Neighborhood' && metric !== 'dc_hpn_name') {
+            const value = parseFloat(feature.properties[metric]) || 0;
+            feature.properties[metric] = ((value / totalPopulation) * 100).toFixed(1) + '%';
           }
         });
       });
