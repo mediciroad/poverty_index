@@ -47,8 +47,8 @@ export const MapLayers = ({ map }: MapLayersProps) => {
       type: 'line',
       source: 'dc-census-tracts',
       paint: {
-        'line-color': '#334155',
-        'line-width': 1
+        'line-color': '#ff0000',  // Changed to red
+        'line-width': 2  // Made slightly thicker
       }
     });
 
