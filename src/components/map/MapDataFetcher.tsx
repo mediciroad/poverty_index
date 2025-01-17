@@ -26,6 +26,8 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
           return;
         }
 
+        console.log('Fetching data for indicators:', validIndicators);
+
         const { data: response, error } = await supabase.functions.invoke('get-census-data', {
           body: {
             selectedColumns: validIndicators,
@@ -35,34 +37,15 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
 
         if (error) throw error;
 
+        console.log('Received data:', response);
+
         const source = map.getSource('dc-census-tracts');
         if (source && 'setData' in source) {
+          console.log('Updating map source with data');
           (source as mapboxgl.GeoJSONSource).setData(response.data);
+        } else {
+          console.error('Source not found or invalid');
         }
-
-        // Use fixed numeric values for interpolation stops
-        map.setPaintProperty('dc-census-tracts-fill', 'fill-color', [
-          'interpolate',
-          ['linear'],
-          ['get', 'sum'],
-          0,
-          '#f7fbff',
-          100,
-          '#6baed6',
-          500,
-          '#3182bd',
-          1000,
-          '#08519c',
-          5000,
-          '#08306b'
-        ]);
-
-        map.setPaintProperty('dc-census-tracts-fill', 'fill-opacity', [
-          'case',
-          ['boolean', ['feature-state', 'hover'], false],
-          0.9,
-          0.7
-        ]);
 
       } catch (error) {
         console.error('Error fetching data:', error);
