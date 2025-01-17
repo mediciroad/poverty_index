@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Map from "@/components/Map";
 
 const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -82,8 +83,7 @@ const Index = () => {
       {/* Main Content */}
       <div className="flex-1 p-6">
         <div className="bg-card rounded-lg shadow-lg h-full">
-          {/* This div will hold your Plotly map */}
-          <div id="plotly-div" className="w-full h-full"></div>
+          <Map />
         </div>
       </div>
     </div>
