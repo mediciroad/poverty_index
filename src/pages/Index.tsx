@@ -27,49 +27,36 @@ const Index = () => {
 
   return (
     <div className="flex h-screen bg-background">
-      {/* Indicators Section - Now at the top */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border p-4 overflow-x-auto">
-        <div className="max-w-full mx-auto">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex-1">
-              <h3 className="font-semibold mb-3 text-sm text-foreground/80">Selected Indicators</h3>
-              <div className="flex flex-wrap gap-2">
+      {/* Selected Indicators Cards - Now at the top */}
+      <div className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border p-4">
+        <div className="max-w-full mx-auto overflow-x-auto">
+          <div className="flex items-center gap-4">
+            <div className="space-y-4">
+              <h3 className="font-semibold text-sm text-foreground/80">Selected Indicators</h3>
+              <div className="flex flex-wrap gap-4">
                 {selectedIndicators.map((indicator) => (
-                  <Badge 
-                    key={indicator} 
-                    variant="secondary"
-                    className="flex items-center gap-1 px-3 py-1 bg-secondary text-secondary-foreground whitespace-nowrap"
-                  >
-                    {indicator}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-4 w-4 p-0 hover:bg-transparent"
-                      onClick={() => removeIndicator(indicator)}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </Badge>
+                  <Card key={indicator} className="flex-shrink-0 w-[200px]">
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center justify-between">
+                        {indicator}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-4 w-4 p-0 hover:bg-transparent"
+                          onClick={() => removeIndicator(indicator)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-accent">
+                        {hoverData[indicator] || "N/A"}
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
-            </div>
-            <div className="flex-shrink-0 w-64">
-              <Select onValueChange={handleIndicatorSelect}>
-                <SelectTrigger className="w-full bg-card border-secondary">
-                  <SelectValue placeholder="Add indicator..." />
-                </SelectTrigger>
-                <SelectContent className="bg-card border border-border shadow-lg">
-                  {INDICATORS.map((indicator) => (
-                    <SelectItem 
-                      key={indicator} 
-                      value={indicator}
-                      className="hover:bg-accent/10"
-                    >
-                      {indicator}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
           </div>
         </div>
@@ -109,6 +96,25 @@ const Index = () => {
                           </div>
                         ))}
                       </div>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold mb-3 text-sm text-foreground/80">Add Indicator</h3>
+                      <Select onValueChange={handleIndicatorSelect}>
+                        <SelectTrigger className="w-full bg-card border-secondary">
+                          <SelectValue placeholder="Select indicator..." />
+                        </SelectTrigger>
+                        <SelectContent className="bg-card border border-border shadow-lg">
+                          {INDICATORS.map((indicator) => (
+                            <SelectItem 
+                              key={indicator} 
+                              value={indicator}
+                              className="hover:bg-accent/10"
+                            >
+                              {indicator}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 </ScrollArea>
