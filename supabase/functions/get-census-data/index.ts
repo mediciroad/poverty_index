@@ -35,7 +35,7 @@ const VALID_COLUMNS = [
   'Health Insurance',
   'Internet Subscriptions',
   'Field Bachelor\'s',
-  'DC_HPN_NAME'  // Add this
+  'DC_HPN_NAME'
 ];
 
 Deno.serve(async (req) => {
