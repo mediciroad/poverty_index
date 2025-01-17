@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
+import { METRICS, INDICATORS } from './constants';
 
 interface MapInteractionsProps {
   map: mapboxgl.Map;
@@ -83,7 +84,13 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
 
       if (onHoverData && e.features[0].properties) {
         console.log('Raw feature properties on click:', e.features[0].properties);
-        console.log('METRICS ON CLICK - Selected indicators:', selectedIndicators);
+        
+        // Split selected indicators into metrics and indicators
+        const selectedMetrics = selectedIndicators.filter(indicator => METRICS.includes(indicator));
+        const selectedIndicatorsOnly = selectedIndicators.filter(indicator => INDICATORS.includes(indicator));
+        
+        console.log('METRICS ON CLICK - Selected metrics:', selectedMetrics);
+        console.log('METRICS ON CLICK - Selected indicators:', selectedIndicatorsOnly);
         console.log('METRICS ON CLICK - All available properties:', Object.keys(e.features[0].properties));
         
         const data: Record<string, string> = {};
