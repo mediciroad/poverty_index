@@ -83,6 +83,8 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
 
       if (onHoverData && e.features[0].properties) {
         console.log('Raw feature properties on click:', e.features[0].properties);
+        console.log('METRICS ON CLICK - Selected indicators:', selectedIndicators);
+        console.log('METRICS ON CLICK - All available properties:', Object.keys(e.features[0].properties));
         
         const data: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
@@ -98,7 +100,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
           }
         });
         
-        console.log('Final click data being sent:', data);
+        console.log('METRICS ON CLICK - Final data being sent:', data);
         onHoverData(data);
       }
     };
