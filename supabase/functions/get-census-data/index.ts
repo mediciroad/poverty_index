@@ -34,7 +34,8 @@ const VALID_COLUMNS = [
   'Housing Cost %',
   'Health Insurance',
   'Internet Subscriptions',
-  'Field Bachelor\'s'
+  'Field Bachelor\'s',
+  'DC_HPN_NAME'  // Add this
 ];
 
 Deno.serve(async (req) => {
@@ -119,8 +120,15 @@ Deno.serve(async (req) => {
 
         // Convert string values to numbers and handle null, undefined, NaN or invalid numeric values
         const numericProperties = validSelectedColumns.reduce((acc, col) => {
+          // Special handling for DC_HPN_NAME since it's not numeric
+          if (col === 'DC_HPN_NAME') {
+            return {
+              ...acc,
+              [col]: tract[col] || null
+            };
+          }
+          
           const value = tract[col];
-          // Handle null, undefined, NaN or invalid numeric values
           const numValue = value === null || value === undefined || isNaN(parseFloat(String(value).replace(/,/g, ''))) 
             ? 0 
             : typeof value === 'number' 
@@ -132,8 +140,10 @@ Deno.serve(async (req) => {
           };
         }, {});
 
-        // Calculate sum for choropleth intensity, excluding null values
-        const sum = Object.values(numericProperties).reduce((a, b) => a + b, 0);
+        // Calculate sum for choropleth intensity, excluding null values and DC_HPN_NAME
+        const sum = Object.entries(numericProperties)
+          .filter(([key]) => key !== 'DC_HPN_NAME')
+          .reduce((a, [_, b]) => a + b, 0);
 
         return {
           type: 'Feature',
