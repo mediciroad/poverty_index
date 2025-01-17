@@ -9,7 +9,7 @@ import { METRICS, INDICATORS } from "@/components/map/constants";
 
 const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [selectedIndicators, setSelectedIndicators] = useState<string[]>([]);
+  const [selectedIndicators, setSelectedIndicators] = useState<string[]>(["Neighborhood"]);
   const [hoverData, setHoverData] = useState<Record<string, string>>({});
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
@@ -21,6 +21,7 @@ const Index = () => {
   };
 
   const removeIndicator = (indicator: string) => {
+    if (indicator === "Neighborhood") return; // Prevent removing Neighborhood
     setSelectedIndicators(prev => prev.filter(i => i !== indicator));
   };
 
@@ -36,7 +37,7 @@ const Index = () => {
                 <SelectValue placeholder="Add indicator..." />
               </SelectTrigger>
               <SelectContent className="bg-card border border-border shadow-lg">
-                {INDICATORS.map((indicator) => (
+                {INDICATORS.filter(indicator => indicator !== "Neighborhood").map((indicator) => (
                   <SelectItem 
                     key={indicator} 
                     value={indicator}
@@ -57,14 +58,16 @@ const Index = () => {
                   <CardHeader className="p-2">
                     <CardTitle className="text-sm flex items-center gap-2">
                       {indicator}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-4 w-4 p-0 hover:bg-transparent"
-                        onClick={() => removeIndicator(indicator)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
+                      {indicator !== "Neighborhood" && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-4 w-4 p-0 hover:bg-transparent"
+                          onClick={() => removeIndicator(indicator)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      )}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-2 pt-0">
@@ -97,7 +100,7 @@ const Index = () => {
                 <CardTitle className="text-lg">Selected Area Data</CardTitle>
               </CardHeader>
               <CardContent>
-                <ScrollArea className="h-[400px]">
+                <ScrollArea className="h-[calc(100vh-12rem)]">
                   <div className="space-y-6">
                     <div>
                       <h3 className="font-semibold mb-3 text-sm text-foreground/80">Metrics</h3>
