@@ -37,10 +37,10 @@ export const MapLayers = ({ map }: MapLayersProps) => {
               ['linear'],
               ['coalesce', ['get', 'sum'], 0],
               0, '#e2e8f0',  // Light gray for zero values
-              1, '#93c5fd', // Light blue
-              2, '#3b82f6', // Medium blue
-              3, '#1d4ed8', // Dark blue
-              4, '#1e3a8a'  // Very dark blue
+              ['/', ['get', 'sum'], 4], '#93c5fd', // Light blue at 25% of max
+              ['/', ['get', 'sum'], 2], '#3b82f6', // Medium blue at 50% of max
+              ['/', ['*', ['get', 'sum'], 3], 4], '#1d4ed8', // Dark blue at 75% of max
+              ['get', 'sum'], '#1e3a8a'  // Very dark blue at max
             ],
             '#64748b'  // Default color for tracts with no data
           ],
