@@ -6,14 +6,18 @@ const corsHeaders = {
 }
 
 serve(async (req) => {
+  console.log('Edge Function: get-mapbox-token called');
+
   try {
     // Handle CORS preflight requests
     if (req.method === 'OPTIONS') {
+      console.log('Handling CORS preflight request');
       return new Response(null, { headers: corsHeaders });
     }
 
     // Get the token from environment variables
     const mapboxToken = Deno.env.get('MAPBOX_TOKEN');
+    console.log('Attempting to retrieve MAPBOX_TOKEN from environment');
     
     if (!mapboxToken) {
       console.error('MAPBOX_TOKEN environment variable is not set');
@@ -26,8 +30,8 @@ serve(async (req) => {
       );
     }
 
-    // Log success for debugging
     console.log('Successfully retrieved Mapbox token');
+    console.log('Token length:', mapboxToken.length); // Log token length for verification without exposing the token
 
     return new Response(
       JSON.stringify({ token: mapboxToken }),
