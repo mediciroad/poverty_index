@@ -33,12 +33,12 @@ export const MapLayers = ({ map }: MapLayersProps) => {
             [
               'interpolate',
               ['linear'],
-              ['/', ['coalesce', ['get', 'sum'], 0], ['max', 1, ['max', ['coalesce', ['get', 'sum'], 0]]]], // Normalize by max value
+              ['coalesce', ['get', 'sum'], 0],
               0, '#e2e8f0',  // Light gray for zero values
-              0.25, '#93c5fd', // Light blue at 25% of max
-              0.5, '#3b82f6', // Medium blue at 50% of max
-              0.75, '#1d4ed8', // Dark blue at 75% of max
-              1, '#1e3a8a'  // Very dark blue at max
+              1, '#93c5fd', // Light blue at 1 indicator
+              2, '#3b82f6', // Medium blue at 2 indicators
+              3, '#1d4ed8', // Dark blue at 3 indicators
+              4, '#1e3a8a'  // Very dark blue at 4 indicators
             ],
             '#64748b'  // Default color for tracts with no data
           ],
