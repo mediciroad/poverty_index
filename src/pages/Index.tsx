@@ -21,6 +21,10 @@ const Index = () => {
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
+  const handleIndicatorSelect = (value: string) => {
+    setSelectedIndicators(prev => [...prev, value]);
+  };
+
   return (
     <div className="flex h-screen bg-background">
       {/* Sidebar */}
@@ -41,7 +45,7 @@ const Index = () => {
                 <CardTitle className="text-lg">Select Indicators</CardTitle>
               </CardHeader>
               <CardContent>
-                <Select>
+                <Select onValueChange={handleIndicatorSelect}>
                   <SelectTrigger>
                     <SelectValue placeholder="Choose indicators..." />
                   </SelectTrigger>
@@ -53,7 +57,6 @@ const Index = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button className="w-full mt-4">Apply</Button>
               </CardContent>
             </Card>
 
@@ -64,7 +67,7 @@ const Index = () => {
               <CardContent>
                 <ScrollArea className="h-[400px]">
                   <div className="space-y-4">
-                    {indicators.map((indicator) => (
+                    {selectedIndicators.map((indicator) => (
                       <div key={indicator} className="p-4 rounded-lg bg-accent/5">
                         <h3 className="font-medium text-sm text-foreground/80">{indicator}</h3>
                         <p className="text-2xl font-bold text-accent mt-1">
@@ -81,8 +84,8 @@ const Index = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 p-6">
-        <div className="bg-card rounded-lg shadow-lg h-full">
+      <div className="flex-1">
+        <div className="h-full">
           <Map />
         </div>
       </div>
