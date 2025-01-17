@@ -22,7 +22,16 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
         const validIndicators = selectedIndicators.filter(indicator => VALID_COLUMNS.includes(indicator));
         
         if (validIndicators.length === 0) {
-          toast.error('Please select valid indicators');
+          console.log('No valid indicators selected');
+          // Initialize with empty features to show tract outlines
+          const source = map.getSource('dc-census-tracts');
+          if (source && 'setData' in source) {
+            console.log('Initializing map with empty features');
+            (source as mapboxgl.GeoJSONSource).setData({
+              type: 'FeatureCollection',
+              features: []
+            });
+          }
           return;
         }
 
@@ -35,9 +44,19 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
           }
         });
 
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase function error:', error);
+          throw error;
+        }
 
-        console.log('Received data:', response);
+        console.log('Received data from Supabase:', response);
+        
+        if (!response?.data?.features) {
+          console.error('Invalid response structure:', response);
+          throw new Error('Invalid response structure');
+        }
+
+        console.log('Sample feature:', response.data.features[0]);
 
         const source = map.getSource('dc-census-tracts');
         if (source && 'setData' in source) {

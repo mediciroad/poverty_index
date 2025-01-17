@@ -7,47 +7,64 @@ interface MapLayersProps {
 
 export const MapLayers = ({ map }: MapLayersProps) => {
   useEffect(() => {
+    console.log('Initializing map layers');
+    
     // Add source with empty features initially
-    map.addSource('dc-census-tracts', {
-      type: 'geojson',
-      data: {
-        type: 'FeatureCollection',
-        features: []
-      }
-    });
+    if (!map.getSource('dc-census-tracts')) {
+      console.log('Adding source to map');
+      map.addSource('dc-census-tracts', {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: []
+        }
+      });
+    }
 
-    // Add fill layer for census tracts
-    map.addLayer({
-      id: 'dc-census-tracts-fill',
-      type: 'fill',
-      source: 'dc-census-tracts',
-      paint: {
-        'fill-color': [
-          'interpolate',
-          ['linear'],
-          ['get', 'sum'],
-          0, '#e2e8f0',  // Default color
-          100, '#93c5fd',  // Light blue
-          500, '#3b82f6',  // Medium blue
-          1000, '#1d4ed8', // Dark blue
-          5000, '#1e3a8a'  // Very dark blue
-        ],
-        'fill-opacity': 0.7
-      }
-    });
+    // Add fill layer for census tracts if it doesn't exist
+    if (!map.getLayer('dc-census-tracts-fill')) {
+      console.log('Adding fill layer');
+      map.addLayer({
+        id: 'dc-census-tracts-fill',
+        type: 'fill',
+        source: 'dc-census-tracts',
+        paint: {
+          'fill-color': [
+            'case',
+            ['has', 'sum'],
+            [
+              'interpolate',
+              ['linear'],
+              ['get', 'sum'],
+              0, '#e2e8f0',
+              100, '#93c5fd',
+              500, '#3b82f6',
+              1000, '#1d4ed8',
+              5000, '#1e3a8a'
+            ],
+            '#e2e8f0'  // Default color when no data
+          ],
+          'fill-opacity': 0.7
+        }
+      });
+    }
 
-    // Add outline layer for census tracts
-    map.addLayer({
-      id: 'dc-census-tracts-outline',
-      type: 'line',
-      source: 'dc-census-tracts',
-      paint: {
-        'line-color': '#ef4444',  // Red outline
-        'line-width': 1.5
-      }
-    });
+    // Add outline layer for census tracts if it doesn't exist
+    if (!map.getLayer('dc-census-tracts-outline')) {
+      console.log('Adding outline layer');
+      map.addLayer({
+        id: 'dc-census-tracts-outline',
+        type: 'line',
+        source: 'dc-census-tracts',
+        paint: {
+          'line-color': '#ef4444',
+          'line-width': 2
+        }
+      });
+    }
 
     return () => {
+      console.log('Cleaning up map layers');
       if (map.getLayer('dc-census-tracts-fill')) {
         map.removeLayer('dc-census-tracts-fill');
       }

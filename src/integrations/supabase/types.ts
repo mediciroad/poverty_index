@@ -143,11 +143,11 @@ export type Database = {
       }
       demographic_data: {
         Row: {
-          "American Indian and Alaska Native Alone": string | null
-          "Asian Alone": string | null
-          "At or above poverty level": string | null
+          "American Indian and Alaska Native Alone": number | null
+          "Asian Alone": number | null
+          "At or above poverty level": number | null
           "Below poverty level": number | null
-          "Black or African American Alone": string | null
+          "Black or African American Alone": number | null
           CODE: string | null
           COUNTY: string | null
           DC_HPN_NAME: string | null
@@ -168,24 +168,24 @@ export type Database = {
           "Housing Cost %": number | null
           HPN_LABEL: string | null
           "Internet Subscriptions": number | null
-          "Native Hawaiian and Other Pacific Islander Alone": string | null
+          "Native Hawaiian and Other Pacific Islander Alone": number | null
           "Occupants Per Room": number | null
           "Poverty by Family Type": number | null
           "Poverty Status": number | null
           "Rooms in Units": number | null
-          "Some Other Race Alone": string | null
+          "Some Other Race Alone": number | null
           STATE: string | null
-          "Total population": string | null
-          "Total Population (One Race)": string | null
-          "Two or More Races": string | null
-          "White Alone": string | null
+          "Total population": number | null
+          "Total Population (One Race)": number | null
+          "Two or More Races": number | null
+          "White Alone": number | null
         }
         Insert: {
-          "American Indian and Alaska Native Alone"?: string | null
-          "Asian Alone"?: string | null
-          "At or above poverty level"?: string | null
+          "American Indian and Alaska Native Alone"?: number | null
+          "Asian Alone"?: number | null
+          "At or above poverty level"?: number | null
           "Below poverty level"?: number | null
-          "Black or African American Alone"?: string | null
+          "Black or African American Alone"?: number | null
           CODE?: string | null
           COUNTY?: string | null
           DC_HPN_NAME?: string | null
@@ -206,24 +206,24 @@ export type Database = {
           "Housing Cost %"?: number | null
           HPN_LABEL?: string | null
           "Internet Subscriptions"?: number | null
-          "Native Hawaiian and Other Pacific Islander Alone"?: string | null
+          "Native Hawaiian and Other Pacific Islander Alone"?: number | null
           "Occupants Per Room"?: number | null
           "Poverty by Family Type"?: number | null
           "Poverty Status"?: number | null
           "Rooms in Units"?: number | null
-          "Some Other Race Alone"?: string | null
+          "Some Other Race Alone"?: number | null
           STATE?: string | null
-          "Total population"?: string | null
-          "Total Population (One Race)"?: string | null
-          "Two or More Races"?: string | null
-          "White Alone"?: string | null
+          "Total population"?: number | null
+          "Total Population (One Race)"?: number | null
+          "Two or More Races"?: number | null
+          "White Alone"?: number | null
         }
         Update: {
-          "American Indian and Alaska Native Alone"?: string | null
-          "Asian Alone"?: string | null
-          "At or above poverty level"?: string | null
+          "American Indian and Alaska Native Alone"?: number | null
+          "Asian Alone"?: number | null
+          "At or above poverty level"?: number | null
           "Below poverty level"?: number | null
-          "Black or African American Alone"?: string | null
+          "Black or African American Alone"?: number | null
           CODE?: string | null
           COUNTY?: string | null
           DC_HPN_NAME?: string | null
@@ -244,17 +244,17 @@ export type Database = {
           "Housing Cost %"?: number | null
           HPN_LABEL?: string | null
           "Internet Subscriptions"?: number | null
-          "Native Hawaiian and Other Pacific Islander Alone"?: string | null
+          "Native Hawaiian and Other Pacific Islander Alone"?: number | null
           "Occupants Per Room"?: number | null
           "Poverty by Family Type"?: number | null
           "Poverty Status"?: number | null
           "Rooms in Units"?: number | null
-          "Some Other Race Alone"?: string | null
+          "Some Other Race Alone"?: number | null
           STATE?: string | null
-          "Total population"?: string | null
-          "Total Population (One Race)"?: string | null
-          "Two or More Races"?: string | null
-          "White Alone"?: string | null
+          "Total population"?: number | null
+          "Total Population (One Race)"?: number | null
+          "Two or More Races"?: number | null
+          "White Alone"?: number | null
         }
         Relationships: []
       }
