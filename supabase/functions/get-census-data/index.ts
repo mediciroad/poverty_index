@@ -38,8 +38,9 @@ const VALID_COLUMNS = [
 ];
 
 Deno.serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
@@ -48,15 +49,35 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     )
 
-    const { selectedColumns = [], selections = [] } = await req.json() as RequestBody
+    // Parse request body and validate
+    const requestData = await req.json() as RequestBody;
+    console.log('Received request with data:', requestData);
 
-    // Validate selected columns
-    const validSelectedColumns = selectedColumns.filter(col => VALID_COLUMNS.includes(col));
-    console.log('Selected columns:', selectedColumns);
-    console.log('Valid columns:', validSelectedColumns);
+    if (!requestData || !Array.isArray(requestData.selectedColumns)) {
+      console.error('Invalid request format:', requestData);
+      throw new Error('Invalid request format: selectedColumns must be an array');
+    }
+
+    const validSelectedColumns = requestData.selectedColumns.filter(col => VALID_COLUMNS.includes(col));
+    console.log('Valid selected columns:', validSelectedColumns);
 
     if (validSelectedColumns.length === 0) {
-      throw new Error('No valid columns selected');
+      console.log('No valid columns selected');
+      return new Response(
+        JSON.stringify({
+          data: {
+            type: 'FeatureCollection',
+            features: []
+          }
+        }),
+        {
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+          },
+          status: 200
+        }
+      );
     }
 
     // Fetch demographic data including geometry
@@ -73,17 +94,27 @@ Deno.serve(async (req) => {
       throw censusError;
     }
 
-    console.log('Sample raw census data:', censusData?.[0]);
+    if (!censusData || !Array.isArray(censusData)) {
+      console.error('Invalid census data format:', censusData);
+      throw new Error('Invalid census data format');
+    }
+
+    console.log('Number of records fetched:', censusData.length);
+    console.log('Sample raw census data:', censusData[0]);
 
     // Transform into GeoJSON format
     const geojsonData = {
       type: 'FeatureCollection',
       features: censusData.map(tract => {
-        // Ensure geometry is properly parsed from the jsonb column
-        const geometry = tract.geometry;
-        
-        if (!geometry) {
-          console.error('Missing geometry for tract:', tract.GEOID);
+        // Parse geometry from the jsonb column
+        let geometry;
+        try {
+          geometry = tract.geometry;
+          if (!geometry) {
+            console.warn('Missing geometry for tract:', tract.GEOID);
+          }
+        } catch (error) {
+          console.error('Error parsing geometry for tract:', tract.GEOID, error);
         }
 
         // Convert string values to numbers and handle null/undefined
@@ -91,7 +122,7 @@ Deno.serve(async (req) => {
           const value = tract[column];
           const numValue = value === null || value === undefined ? 0 : 
                           typeof value === 'number' ? value :
-                          parseFloat(value.replace(/,/g, '')) || 0;
+                          parseFloat(String(value).replace(/,/g, '')) || 0;
           return {
             ...acc,
             [column]: numValue
@@ -111,15 +142,15 @@ Deno.serve(async (req) => {
             tract_id: tract.GEOID,
             ...numericProperties,
             sum,
-            // Create hover string with all indicator values
             hover_string: validSelectedColumns
-              .map(col => `${col}: ${tract[column] || '0'}`)
+              .map(col => `${col}: ${tract[col] || '0'}`)
               .join('\n')
           }
         };
       })
     };
 
+    console.log('Number of features generated:', geojsonData.features.length);
     console.log('Sample transformed feature:', geojsonData.features[0]);
     console.log('Sample geometry:', geojsonData.features[0]?.geometry);
 
@@ -136,21 +167,22 @@ Deno.serve(async (req) => {
           ...corsHeaders,
           'Content-Type': 'application/json',
         },
+        status: 200
       }
     )
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Error in get-census-data function:', error);
     return new Response(
       JSON.stringify({ 
         error: error.message,
-        details: error
+        details: String(error)
       }), 
       {
         headers: {
           ...corsHeaders,
           'Content-Type': 'application/json',
         },
-        status: 400,
+        status: 500,
       }
     )
   }
