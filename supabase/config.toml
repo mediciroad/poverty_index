@@ -1,3 +1,3 @@
 project_id = "qxqvqxpnqjwpmmkukjqf"
-[functions.get-mapbox-token]
+[functions.get-census-data]
 verify_jwt = false

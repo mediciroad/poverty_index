@@ -1,93 +1,109 @@
 import React, { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import { MapControls } from './map/MapControls';
+import { MapLayers } from './map/MapLayers';
+import { MapInteractions } from './map/MapInteractions';
 import { MapDataFetcher } from './map/MapDataFetcher';
-import { MapLoadingIndicator } from './map/components/MapLoadingIndicator';
+import { supabase } from '@/integrations/supabase/client';
 
 interface MapProps {
-  selectedIndicators: string[];
-  onHoverData: (data: Record<string, string>) => void;
+  selectedIndicators?: string[];
+  onHoverData?: (data: Record<string, string>) => void;
 }
 
-const Map: React.FC<MapProps> = ({ selectedIndicators, onHoverData }) => {
+const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const mapInstance = useRef<mapboxgl.Map | null>(null);
+  const [mapboxToken, setMapboxToken] = useState<string>('');
 
   useEffect(() => {
-    const initializeMap = async () => {
-      try {
-        setLoading(true);
-        console.log('Fetching Mapbox token...');
-        
-        const { data, error } = await supabase.functions.invoke('get-mapbox-token', {
-          method: 'GET'
-        });
-
-        if (error) {
-          console.error('Error fetching Mapbox token:', error);
-          setError('Failed to load map: Could not get access token');
-          setLoading(false);
-          return;
+    const fetchMapboxToken = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const { data, error } = await supabase.functions.invoke('get-mapbox-token');
+        if (!error && data?.token) {
+          setMapboxToken(data.token);
         }
-
-        if (!data?.token) {
-          console.error('No token received from edge function');
-          setError('Failed to load map: Invalid access token');
-          setLoading(false);
-          return;
-        }
-
-        console.log('Mapbox token received, initializing map...');
-        mapboxgl.accessToken = data.token;
-
-        if (!mapContainer.current) return;
-
-        map.current = new mapboxgl.Map({
-          container: mapContainer.current,
-          style: 'mapbox://styles/mapbox/light-v11',
-          center: [-77.0369, 38.9072], // Washington DC
-          zoom: 12
-        });
-
-        map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
-
-        map.current.on('load', () => {
-          console.log('Map loaded successfully');
-          setLoading(false);
-        });
-
-      } catch (err) {
-        console.error('Error initializing map:', err);
-        setError('Failed to initialize map');
-        setLoading(false);
       }
     };
 
-    initializeMap();
-
-    return () => {
-      if (map.current) {
-        map.current.remove();
-      }
-    };
+    fetchMapboxToken();
   }, []);
 
-  if (error) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-background/50 text-foreground">
-        <p className="text-red-500">{error}</p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!mapContainer.current) return;
+
+    if (mapInstance.current) {
+      mapInstance.current.remove();
+      mapInstance.current = null;
+    }
+
+    if (mapboxToken) {
+      try {
+        mapboxgl.accessToken = mapboxToken;
+        
+        const map = new mapboxgl.Map({
+          container: mapContainer.current,
+          style: 'mapbox://styles/mapbox/dark-v11',
+          center: [-77.0369, 38.9072],
+          zoom: 10,
+          pitch: 45,
+        });
+
+        map.on('load', () => {
+          mapInstance.current = map;
+        });
+
+      } catch (error) {
+        console.error('Error initializing map:', error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to initialize map"
+        });
+      }
+    }
+
+    return () => {
+      if (mapInstance.current) {
+        mapInstance.current.remove();
+        mapInstance.current = null;
+      }
+    };
+  }, [mapboxToken]);
 
   return (
-    <div className="relative w-full h-full">
-      <div ref={mapContainer} className="absolute inset-0" />
-      <MapLoadingIndicator loading={loading} />
-      {map.current && <MapDataFetcher map={map.current} selectedIndicators={selectedIndicators} />}
+    <div className="relative w-full h-full min-h-[600px]">
+      {!mapboxToken && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+          <input
+            type="text"
+            placeholder="Enter your Mapbox token"
+            className="w-96 px-4 py-2 border rounded"
+            onChange={(e) => setMapboxToken(e.target.value)}
+          />
+        </div>
+      )}
+      
+      <div ref={mapContainer} className="absolute inset-0 rounded-lg shadow-lg" />
+      
+      {mapInstance.current && (
+        <>
+          <MapControls map={mapInstance.current} />
+          <MapLayers map={mapInstance.current} />
+          <MapInteractions 
+            map={mapInstance.current}
+            onHoverData={onHoverData}
+            selectedIndicators={selectedIndicators}
+          />
+          <MapDataFetcher
+            map={mapInstance.current}
+            selectedIndicators={selectedIndicators}
+          />
+        </>
+      )}
     </div>
   );
 };
