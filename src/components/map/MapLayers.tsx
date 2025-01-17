@@ -76,12 +76,17 @@ export const MapLayers = ({ map }: MapLayersProps) => {
 
     return () => {
       console.log('Cleaning up map layers');
+      // Check if map is still available
+      if (!map || !map.getStyle()) return;
+
+      // Only remove layers if they exist
       if (map.getLayer('dc-census-tracts-fill')) {
         map.removeLayer('dc-census-tracts-fill');
       }
       if (map.getLayer('dc-census-tracts-outline')) {
         map.removeLayer('dc-census-tracts-outline');
       }
+      // Only remove source if it exists and after removing dependent layers
       if (map.getSource('dc-census-tracts')) {
         map.removeSource('dc-census-tracts');
       }
