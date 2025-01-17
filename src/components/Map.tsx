@@ -6,6 +6,7 @@ import { MapControls } from './map/MapControls';
 import { MapLayers } from './map/MapLayers';
 import { MapInteractions } from './map/MapInteractions';
 import { MapDataFetcher } from './map/MapDataFetcher';
+import { supabase } from '@/integrations/supabase/client';
 
 interface MapProps {
   selectedIndicators?: string[];
@@ -16,6 +17,20 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<mapboxgl.Map | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>('');
+
+  useEffect(() => {
+    const fetchMapboxToken = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const { data, error } = await supabase.functions.invoke('get-mapbox-token');
+        if (!error && data?.token) {
+          setMapboxToken(data.token);
+        }
+      }
+    };
+
+    fetchMapboxToken();
+  }, []);
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -33,7 +48,7 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
           container: mapContainer.current,
           style: 'mapbox://styles/mapbox/dark-v11',
           center: [-77.0369, 38.9072],
-          zoom: 10, // Reduced zoom level to show more area
+          zoom: 10,
           pitch: 45,
         });
 
