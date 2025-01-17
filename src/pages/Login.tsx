@@ -9,6 +9,15 @@ const Login = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Check if we have a session token in the URL
+    const hash = window.location.hash;
+    if (hash && hash.includes('access_token')) {
+      // Remove the hash to prevent it from staying in browser history
+      window.location.hash = '';
+      navigate('/');
+      return;
+    }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN') {
         navigate('/');
