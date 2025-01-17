@@ -52,12 +52,12 @@ Deno.serve(async (req) => {
 
     // Validate selected columns
     const validSelectedColumns = selectedColumns.filter(col => VALID_COLUMNS.includes(col));
+    console.log('Selected columns:', selectedColumns);
+    console.log('Valid columns:', validSelectedColumns);
 
     if (validSelectedColumns.length === 0) {
       throw new Error('No valid columns selected');
     }
-
-    console.log('Querying with columns:', validSelectedColumns);
 
     // Fetch demographic data including geometry
     const { data: censusData, error: censusError } = await supabaseClient
@@ -65,8 +65,8 @@ Deno.serve(async (req) => {
       .select(`
         GEOID,
         geometry,
-        ${validSelectedColumns.join(',')}
-      `)
+        ${validSelectedColumns.map(col => `"${col}"`).join(',')}
+      `);
 
     if (censusError) {
       console.error('Database error:', censusError);
@@ -93,19 +93,14 @@ Deno.serve(async (req) => {
             .join('\n')
         }
       }))
-    }
-
-    // Calculate statistics for color scaling
-    const sums = geojsonData.features.map(f => f.properties.sum)
-    const maxValue = Math.max(...sums)
-    const minValue = Math.min(...sums)
+    };
 
     return new Response(
       JSON.stringify({
         data: geojsonData,
         statistics: {
-          min: minValue,
-          max: maxValue
+          min: Math.min(...geojsonData.features.map(f => f.properties.sum)),
+          max: Math.max(...geojsonData.features.map(f => f.properties.sum))
         }
       }),
       {
@@ -116,7 +111,7 @@ Deno.serve(async (req) => {
       }
     )
   } catch (error) {
-    console.error('Error:', error)
+    console.error('Error:', error);
     return new Response(
       JSON.stringify({ 
         error: error.message,
