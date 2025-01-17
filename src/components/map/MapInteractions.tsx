@@ -33,7 +33,8 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       if (onHoverData) {
         const hoverData: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          hoverData[indicator] = e.features![0].properties[indicator];
+          const value = e.features![0].properties[indicator.toLowerCase()];
+          hoverData[indicator] = value !== undefined ? value.toString() : 'N/A';
         });
         onHoverData(hoverData);
       }
@@ -70,7 +71,8 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       if (onHoverData) {
         const data: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          data[indicator] = e.features![0].properties[indicator];
+          const value = e.features![0].properties[indicator.toLowerCase()];
+          data[indicator] = value !== undefined ? value.toString() : 'N/A';
         });
         onHoverData(data);
       }
