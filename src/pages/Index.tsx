@@ -12,18 +12,53 @@ const Index = () => {
   const [selectedIndicators, setSelectedIndicators] = useState<string[]>([]);
   const [hoverData, setHoverData] = useState<Record<string, string>>({});
 
-  // Placeholder data - replace with your actual data
+  // Complete list of available indicators from the census_tracts table
   const indicators = [
-    "Household SSI",
-    "Public Assistance",
-    "Health Insurance Coverage",
-    "Food Stamps Received"
+    "poverty_rate",
+    "median_income",
+    "population",
+    "total_population",
+    "below_poverty_level",
+    "at_or_above_poverty_level",
+    "total_population_one_race",
+    "white_alone",
+    "black_or_african_american_alone",
+    "american_indian_alaska_native_alone",
+    "asian_alone",
+    "native_hawaiian_pacific_islander_alone",
+    "some_other_race_alone",
+    "two_or_more_races",
+    "household_relationship",
+    "family_type_children",
+    "educational_attainment",
+    "poverty_by_family_type",
+    "disability_sex_age",
+    "household_income",
+    "food_stamps",
+    "food_stamps_snap",
+    "employment_16_plus",
+    "occupants_per_room",
+    "rooms_in_units",
+    "housing_cost_percentage",
+    "health_insurance",
+    "internet_subscriptions",
+    "field_bachelors"
   ];
+
+  // Format indicator names for display
+  const formatIndicatorName = (indicator: string) => {
+    return indicator
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
   const handleIndicatorSelect = (value: string) => {
-    setSelectedIndicators(prev => [...prev, value]);
+    if (!selectedIndicators.includes(value)) {
+      setSelectedIndicators(prev => [...prev, value]);
+    }
   };
 
   return (
@@ -55,7 +90,7 @@ const Index = () => {
                   <SelectContent>
                     {indicators.map((indicator) => (
                       <SelectItem key={indicator} value={indicator}>
-                        {indicator}
+                        {formatIndicatorName(indicator)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -72,7 +107,9 @@ const Index = () => {
                   <div className="space-y-4">
                     {selectedIndicators.map((indicator) => (
                       <div key={indicator} className="p-4 rounded-lg bg-accent/5">
-                        <h3 className="font-medium text-sm text-foreground/80">{indicator}</h3>
+                        <h3 className="font-medium text-sm text-foreground/80">
+                          {formatIndicatorName(indicator)}
+                        </h3>
                         <p className="text-2xl font-bold text-accent mt-1">
                           {hoverData[indicator] || "N/A"}
                         </p>
