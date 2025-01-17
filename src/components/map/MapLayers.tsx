@@ -23,21 +23,21 @@ export const MapLayers = ({ map }: MapLayersProps) => {
       source: 'dc-census-tracts',
       paint: {
         'fill-color': [
-          'interpolate',
-          ['linear'],
-          ['get', 'sum'],
-          0, '#f7fbff',
-          100, '#6baed6',
-          500, '#3182bd',
-          1000, '#08519c',
-          5000, '#08306b'
-        ],
-        'fill-opacity': [
           'case',
-          ['boolean', ['feature-state', 'hover'], false],
-          0.9,
-          0.7
-        ]
+          ['==', ['get', 'sum'], null],
+          '#e2e8f0', // default color when sum is null
+          [
+            'interpolate',
+            ['linear'],
+            ['get', 'sum'],
+            0, '#e2e8f0',
+            100, '#6baed6',
+            500, '#3182bd',
+            1000, '#08519c',
+            5000, '#08306b'
+          ]
+        ],
+        'fill-opacity': 0.8
       }
     });
 
@@ -47,8 +47,8 @@ export const MapLayers = ({ map }: MapLayersProps) => {
       type: 'line',
       source: 'dc-census-tracts',
       paint: {
-        'line-color': '#ffffff',
-        'line-width': 0.5
+        'line-color': '#334155',
+        'line-width': 1
       }
     });
 
