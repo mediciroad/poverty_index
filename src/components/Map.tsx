@@ -40,8 +40,9 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
       if (error) throw error;
 
       // Update the choropleth layer
-      if (mapInstance.current.getSource('dc-census-tracts')) {
-        mapInstance.current.getSource('dc-census-tracts').setData(data.data);
+      const source = mapInstance.current.getSource('dc-census-tracts');
+      if (source && 'setData' in source) {
+        (source as mapboxgl.GeoJSONSource).setData(data.data);
       }
 
       // Update the color expression based on the sum values
