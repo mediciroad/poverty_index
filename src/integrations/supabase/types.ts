@@ -11,34 +11,133 @@ export type Database = {
     Tables: {
       census_tracts: {
         Row: {
+          american_indian_alaska_native_alone: number | null
+          asian_alone: number | null
+          at_or_above_poverty_level: number | null
+          below_poverty_level: number | null
+          black_or_african_american_alone: number | null
+          code: string | null
+          county: string | null
           created_at: string
+          dc_hpn_name: string | null
+          disability_sex_age: number | null
+          educational_attainment: number | null
+          employment_16_plus: number | null
+          family_type_children: number | null
+          field_bachelors: number | null
+          food_stamps: number | null
+          food_stamps_snap: number | null
           geom: Json | null
+          gis_id: string | null
+          global_id: string | null
+          health_insurance: number | null
+          household_income: number | null
+          household_relationship: number | null
+          housing_cost_percentage: number | null
+          hpn_label: string | null
           id: number
+          internet_subscriptions: number | null
           median_income: number | null
+          native_hawaiian_pacific_islander_alone: number | null
+          occupants_per_room: number | null
           population: number | null
+          poverty_by_family_type: number | null
           poverty_rate: number | null
+          rooms_in_units: number | null
+          some_other_race_alone: number | null
+          state: string | null
+          total_population: number | null
+          total_population_one_race: number | null
           tract_id: string
+          two_or_more_races: number | null
           updated_at: string
+          white_alone: number | null
         }
         Insert: {
+          american_indian_alaska_native_alone?: number | null
+          asian_alone?: number | null
+          at_or_above_poverty_level?: number | null
+          below_poverty_level?: number | null
+          black_or_african_american_alone?: number | null
+          code?: string | null
+          county?: string | null
           created_at?: string
+          dc_hpn_name?: string | null
+          disability_sex_age?: number | null
+          educational_attainment?: number | null
+          employment_16_plus?: number | null
+          family_type_children?: number | null
+          field_bachelors?: number | null
+          food_stamps?: number | null
+          food_stamps_snap?: number | null
           geom?: Json | null
+          gis_id?: string | null
+          global_id?: string | null
+          health_insurance?: number | null
+          household_income?: number | null
+          household_relationship?: number | null
+          housing_cost_percentage?: number | null
+          hpn_label?: string | null
           id?: number
+          internet_subscriptions?: number | null
           median_income?: number | null
+          native_hawaiian_pacific_islander_alone?: number | null
+          occupants_per_room?: number | null
           population?: number | null
+          poverty_by_family_type?: number | null
           poverty_rate?: number | null
+          rooms_in_units?: number | null
+          some_other_race_alone?: number | null
+          state?: string | null
+          total_population?: number | null
+          total_population_one_race?: number | null
           tract_id: string
+          two_or_more_races?: number | null
           updated_at?: string
+          white_alone?: number | null
         }
         Update: {
+          american_indian_alaska_native_alone?: number | null
+          asian_alone?: number | null
+          at_or_above_poverty_level?: number | null
+          below_poverty_level?: number | null
+          black_or_african_american_alone?: number | null
+          code?: string | null
+          county?: string | null
           created_at?: string
+          dc_hpn_name?: string | null
+          disability_sex_age?: number | null
+          educational_attainment?: number | null
+          employment_16_plus?: number | null
+          family_type_children?: number | null
+          field_bachelors?: number | null
+          food_stamps?: number | null
+          food_stamps_snap?: number | null
           geom?: Json | null
+          gis_id?: string | null
+          global_id?: string | null
+          health_insurance?: number | null
+          household_income?: number | null
+          household_relationship?: number | null
+          housing_cost_percentage?: number | null
+          hpn_label?: string | null
           id?: number
+          internet_subscriptions?: number | null
           median_income?: number | null
+          native_hawaiian_pacific_islander_alone?: number | null
+          occupants_per_room?: number | null
           population?: number | null
+          poverty_by_family_type?: number | null
           poverty_rate?: number | null
+          rooms_in_units?: number | null
+          some_other_race_alone?: number | null
+          state?: string | null
+          total_population?: number | null
+          total_population_one_race?: number | null
           tract_id?: string
+          two_or_more_races?: number | null
           updated_at?: string
+          white_alone?: number | null
         }
         Relationships: []
       }

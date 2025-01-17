@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Map from "@/components/Map";
+import CsvUploader from "@/components/CsvUploader";
 
 const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -40,6 +41,8 @@ const Index = () => {
         
         {sidebarOpen && (
           <div className="p-4 animate-fade-in">
+            <CsvUploader />
+            
             <Card className="mb-6">
               <CardHeader>
                 <CardTitle className="text-lg">Select Indicators</CardTitle>
@@ -86,7 +89,7 @@ const Index = () => {
       {/* Main Content */}
       <div className="flex-1">
         <div className="h-full">
-          <Map />
+          <Map selectedIndicators={selectedIndicators} />
         </div>
       </div>
     </div>
