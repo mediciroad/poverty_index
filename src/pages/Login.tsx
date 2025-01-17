@@ -11,26 +11,52 @@ const Login = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    console.log('Login component mounted');
+    console.log('Current URL:', window.location.href);
+
     // Check if we have a session token in the URL
     const hash = window.location.hash;
     if (hash && hash.includes('access_token')) {
+      console.log('Found access token in URL hash');
       // Remove the hash to prevent it from staying in browser history
       window.location.hash = '';
+      console.log('Attempting to navigate to root');
       navigate('/');
       return;
     }
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('Auth state changed:', event);
+      console.log('Session:', session ? 'exists' : 'null');
+
       if (event === 'SIGNED_IN') {
+        console.log('User signed in, navigating to root');
         navigate('/');
       } else if (event === 'SIGNED_OUT') {
+        console.log('User signed out, clearing error');
         setError(null);
       } else if (event === 'USER_UPDATED' && !session) {
+        console.log('User update failed');
         setError('Authentication failed. Please try again.');
       }
     });
 
-    return () => subscription.unsubscribe();
+    // Check initial session
+    const checkInitialSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      console.log('Initial session check:', session ? 'exists' : 'null');
+      if (session) {
+        console.log('Found existing session, navigating to root');
+        navigate('/');
+      }
+    };
+
+    checkInitialSession();
+
+    return () => {
+      console.log('Login component unmounting');
+      subscription.unsubscribe();
+    };
   }, [navigate]);
 
   return (
