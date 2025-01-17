@@ -73,27 +73,44 @@ Deno.serve(async (req) => {
       throw censusError;
     }
 
+    console.log('Sample census data:', censusData?.[0]);
+
     // Transform into GeoJSON format
     const geojsonData = {
       type: 'FeatureCollection',
-      features: censusData.map(tract => ({
-        type: 'Feature',
-        geometry: tract.geometry,
-        properties: {
-          tract_id: tract.GEOID,
-          ...validSelectedColumns.reduce((acc, column) => ({
+      features: censusData.map(tract => {
+        // Convert string values to numbers and handle null/undefined
+        const numericProperties = validSelectedColumns.reduce((acc, column) => {
+          const value = tract[column];
+          const numValue = value === null || value === undefined ? 0 : 
+                          typeof value === 'number' ? value :
+                          parseFloat(value.replace(/,/g, '')) || 0;
+          return {
             ...acc,
-            [column]: parseFloat(tract[column]) || 0
-          }), {}),
-          // Calculate sum for choropleth intensity
-          sum: validSelectedColumns.reduce((sum, column) => sum + (parseFloat(tract[column]) || 0), 0),
-          // Create hover string with all indicator values
-          hover_string: validSelectedColumns
-            .map(col => `${col}: ${tract[col] || 'N/A'}`)
-            .join('\n')
-        }
-      }))
+            [column]: numValue
+          };
+        }, {});
+
+        // Calculate sum for choropleth intensity
+        const sum = Object.values(numericProperties).reduce((a, b) => a + b, 0);
+
+        return {
+          type: 'Feature',
+          geometry: tract.geometry,
+          properties: {
+            tract_id: tract.GEOID,
+            ...numericProperties,
+            sum,
+            // Create hover string with all indicator values
+            hover_string: validSelectedColumns
+              .map(col => `${col}: ${tract[col] || '0'}`)
+              .join('\n')
+          }
+        };
+      })
     };
+
+    console.log('Sample transformed feature:', geojsonData.features[0]);
 
     return new Response(
       JSON.stringify({

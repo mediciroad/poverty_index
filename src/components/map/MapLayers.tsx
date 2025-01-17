@@ -23,32 +23,27 @@ export const MapLayers = ({ map }: MapLayersProps) => {
       source: 'dc-census-tracts',
       paint: {
         'fill-color': [
-          'case',
-          ['==', ['get', 'sum'], null],
-          '#e2e8f0', // default color when sum is null
-          [
-            'interpolate',
-            ['linear'],
-            ['get', 'sum'],
-            0, '#e2e8f0',
-            100, '#6baed6',
-            500, '#3182bd',
-            1000, '#08519c',
-            5000, '#08306b'
-          ]
+          'interpolate',
+          ['linear'],
+          ['get', 'sum'],
+          0, '#e2e8f0',  // Default color
+          100, '#93c5fd',  // Light blue
+          500, '#3b82f6',  // Medium blue
+          1000, '#1d4ed8', // Dark blue
+          5000, '#1e3a8a'  // Very dark blue
         ],
-        'fill-opacity': 0.8
+        'fill-opacity': 0.7
       }
     });
 
-    // Add outline layer for census tracts with bright red color
+    // Add outline layer for census tracts
     map.addLayer({
       id: 'dc-census-tracts-outline',
       type: 'line',
       source: 'dc-census-tracts',
       paint: {
-        'line-color': '#ff0000',  // Bright red
-        'line-width': 2  // Thicker line
+        'line-color': '#ef4444',  // Red outline
+        'line-width': 1.5
       }
     });
 
