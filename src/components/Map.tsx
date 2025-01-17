@@ -4,34 +4,50 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 
 const Map = () => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
+  const mapInstance = useRef<mapboxgl.Map | null>(null);
   const [mapboxToken, setMapboxToken] = React.useState<string>('');
 
   useEffect(() => {
     if (!mapContainer.current) return;
 
-    // Initialize map
-    mapboxgl.accessToken = mapboxToken || 'YOUR_MAPBOX_TOKEN';
-    
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/dark-v11',
-      center: [-77.0369, 38.9072], // Washington DC coordinates
-      zoom: 11,
-      pitch: 45,
-    });
+    // Cleanup previous instance if it exists
+    if (mapInstance.current) {
+      mapInstance.current.remove();
+      mapInstance.current = null;
+    }
 
-    // Add navigation controls
-    map.current.addControl(
-      new mapboxgl.NavigationControl({
-        visualizePitch: true,
-      }),
-      'top-right'
-    );
+    // Initialize map only if we have a token
+    if (mapboxToken) {
+      try {
+        mapboxgl.accessToken = mapboxToken;
+        
+        const map = new mapboxgl.Map({
+          container: mapContainer.current,
+          style: 'mapbox://styles/mapbox/dark-v11',
+          center: [-77.0369, 38.9072], // Washington DC coordinates
+          zoom: 11,
+          pitch: 45,
+        });
 
-    // Cleanup
+        map.addControl(
+          new mapboxgl.NavigationControl({
+            visualizePitch: true,
+          }),
+          'top-right'
+        );
+
+        mapInstance.current = map;
+      } catch (error) {
+        console.error('Error initializing map:', error);
+      }
+    }
+
+    // Cleanup function
     return () => {
-      map.current?.remove();
+      if (mapInstance.current) {
+        mapInstance.current.remove();
+        mapInstance.current = null;
+      }
     };
   }, [mapboxToken]);
 
