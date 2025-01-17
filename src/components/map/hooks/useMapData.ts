@@ -17,10 +17,8 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
         VALID_COLUMNS.includes(indicator)
       );
       
-      // Log selected indicators categorized by type
-      const selectedMetrics = validIndicators.filter(indicator => 
-        METRICS.includes(indicator)
-      );
+      // Always include all metrics, plus any selected indicators
+      const selectedMetrics = METRICS;
       const selectedIndicatorsOnly = validIndicators.filter(indicator => 
         INDICATORS.includes(indicator)
       );
@@ -28,23 +26,8 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
       console.log('Selected Metrics:', selectedMetrics);
       console.log('Selected Indicators:', selectedIndicatorsOnly);
       
-      if (validIndicators.length === 0) {
-        console.log('No valid indicators selected');
-        const source = map.getSource('dc-census-tracts');
-        if (source && 'setData' in source) {
-          console.log('Initializing map with empty features');
-          (source as mapboxgl.GeoJSONSource).setData({
-            type: 'FeatureCollection',
-            features: []
-          });
-        }
-        return;
-      }
-
-      console.log('Fetching data for indicators:', validIndicators);
-
-      // Request ALL metrics and selected indicators
-      const columnsToFetch = [...METRICS, ...selectedIndicatorsOnly];
+      // Request ALL metrics plus selected indicators
+      const columnsToFetch = [...selectedMetrics, ...selectedIndicatorsOnly];
       console.log('Fetching columns:', columnsToFetch);
 
       const { data: response, error } = await supabase.functions.invoke('get-census-data', {
@@ -78,6 +61,13 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
           indicator,
           value: feature.properties[indicator]
         })));
+
+        // Add all metrics to properties for hover/click display
+        selectedMetrics.forEach(metric => {
+          if (!(metric in feature.properties)) {
+            feature.properties[metric] = 0;
+          }
+        });
       });
 
       // Update map source with the new data
