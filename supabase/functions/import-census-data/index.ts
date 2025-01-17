@@ -25,12 +25,15 @@ serve(async (req) => {
     if (!file || !(file instanceof File)) {
       console.error('No valid file found in request')
       return new Response(
-        JSON.stringify({ error: 'No file uploaded' }),
+        JSON.stringify({ 
+          error: 'No file uploaded',
+          details: 'The request must include a valid CSV file'
+        }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       )
     }
 
-    console.log('File received:', file.name, 'Size:', file.size, 'Type:', file.type)
+    console.log('Processing file:', file.name, 'Size:', file.size, 'Type:', file.type)
 
     // Read and parse the CSV file
     const csvText = await file.text()
@@ -38,26 +41,41 @@ serve(async (req) => {
     if (!csvText.trim()) {
       console.error('CSV file is empty')
       return new Response(
-        JSON.stringify({ error: 'CSV file is empty' }),
+        JSON.stringify({ 
+          error: 'CSV file is empty',
+          details: 'The uploaded file contains no data'
+        }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       )
     }
 
     // Parse CSV with flexible options
-    const rows = parse(csvText, {
-      skipFirstRow: true,
-      separator: ",",
-    })
-
-    console.log('Parsed rows count:', rows.length)
-    if (rows.length > 0) {
-      console.log('First row sample:', rows[0])
+    let rows;
+    try {
+      rows = parse(csvText, {
+        skipFirstRow: true,
+        separator: ",",
+      })
+      console.log('Successfully parsed CSV. Row count:', rows.length)
+      console.log('Headers:', rows[0])
+    } catch (parseError) {
+      console.error('Failed to parse CSV:', parseError)
+      return new Response(
+        JSON.stringify({ 
+          error: 'Invalid CSV format',
+          details: parseError.message
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
     }
 
     if (rows.length === 0) {
       console.error('No data rows found in CSV')
       return new Response(
-        JSON.stringify({ error: 'CSV file contains no data rows' }),
+        JSON.stringify({ 
+          error: 'CSV file contains no data rows',
+          details: 'The file appears to be empty or contains only headers'
+        }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       )
     }
@@ -108,9 +126,9 @@ serve(async (req) => {
           field_bachelors: parseFloat(row[35]) || null
         }
 
-        // Log the processed row for debugging
+        // Log the first row for debugging
         if (index === 0) {
-          console.log('First processed row:', processedRow)
+          console.log('First row data:', processedRow)
         }
 
         // Validate that at least one field besides tract_id has a value
@@ -132,7 +150,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ 
           error: 'No valid rows found in CSV',
-          details: 'All rows were either empty, missing tract_id, or contained no valid data'
+          details: 'All rows were either empty, missing tract_id, or contained no valid data. Please check the CSV format and try again.'
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       )
