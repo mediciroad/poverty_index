@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
             sum,
             has_data: sum !== null,
             hover_string: validSelectedColumns
-              .map(col => `${col}: ${tract[col] ?? 'No data'}`)
+              .map(col => `${col}: ${tract[column] ?? 'No data'}`)
               .join('\n')
           }
         };
