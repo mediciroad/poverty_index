@@ -36,10 +36,10 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         
         const hoverData: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          const propertyName = indicator.toLowerCase().replace(/ /g, '_');
-          console.log(`Looking for property: ${propertyName}`);
-          const value = e.features![0].properties[propertyName];
-          console.log(`Found value for ${propertyName}:`, value, typeof value);
+          // Use the indicator name as-is without transformation
+          console.log(`Looking for property: "${indicator}"`);
+          const value = e.features![0].properties[indicator];
+          console.log(`Found value for ${indicator}:`, value, typeof value);
           
           if (value !== null && value !== undefined) {
             hoverData[indicator] = value.toString();
@@ -86,10 +86,10 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         
         const data: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          const propertyName = indicator.toLowerCase().replace(/ /g, '_');
-          console.log(`Looking for clicked property: ${propertyName}`);
-          const value = e.features![0].properties[propertyName];
-          console.log(`Found click value for ${propertyName}:`, value, typeof value);
+          // Use the indicator name as-is without transformation
+          console.log(`Looking for clicked property: "${indicator}"`);
+          const value = e.features![0].properties[indicator];
+          console.log(`Found click value for ${indicator}:`, value, typeof value);
           
           if (value !== null && value !== undefined) {
             data[indicator] = value.toString();
