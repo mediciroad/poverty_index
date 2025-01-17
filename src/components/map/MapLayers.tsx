@@ -41,14 +41,14 @@ export const MapLayers = ({ map }: MapLayersProps) => {
       }
     });
 
-    // Add outline layer for census tracts
+    // Add outline layer for census tracts with bright red color
     map.addLayer({
       id: 'dc-census-tracts-outline',
       type: 'line',
       source: 'dc-census-tracts',
       paint: {
-        'line-color': '#ff0000',  // Changed to red
-        'line-width': 2  // Made slightly thicker
+        'line-color': '#ff0000',  // Bright red
+        'line-width': 2  // Thicker line
       }
     });
 
