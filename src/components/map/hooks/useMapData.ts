@@ -43,9 +43,13 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
 
       console.log('Fetching data for indicators:', validIndicators);
 
+      // Request ALL metrics and selected indicators
+      const columnsToFetch = [...METRICS, ...selectedIndicatorsOnly];
+      console.log('Fetching columns:', columnsToFetch);
+
       const { data: response, error } = await supabase.functions.invoke('get-census-data', {
         body: {
-          selectedColumns: validIndicators,
+          selectedColumns: columnsToFetch,
           selections: []
         }
       });
