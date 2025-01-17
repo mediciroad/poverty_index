@@ -33,10 +33,16 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       if (onHoverData) {
         const hoverData: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          // Convert indicator to lowercase for property lookup
+          // Handle both metrics and indicators by converting to lowercase and replacing spaces
           const propertyName = indicator.toLowerCase().replace(/ /g, '_');
-          const value = e.features![0].properties[propertyName];
-          hoverData[indicator] = value !== undefined ? value.toString() : 'N/A';
+          let value = e.features![0].properties[propertyName];
+          
+          // Special handling for household_income and other numeric fields
+          if (typeof value === 'number') {
+            value = value.toString();
+          }
+          
+          hoverData[indicator] = value != null ? value.toString() : 'N/A';
         });
         onHoverData(hoverData);
       }
@@ -73,10 +79,16 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       if (onHoverData) {
         const data: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          // Convert indicator to lowercase for property lookup
+          // Handle both metrics and indicators by converting to lowercase and replacing spaces
           const propertyName = indicator.toLowerCase().replace(/ /g, '_');
-          const value = e.features![0].properties[propertyName];
-          data[indicator] = value !== undefined ? value.toString() : 'N/A';
+          let value = e.features![0].properties[propertyName];
+          
+          // Special handling for household_income and other numeric fields
+          if (typeof value === 'number') {
+            value = value.toString();
+          }
+          
+          data[indicator] = value != null ? value.toString() : 'N/A';
         });
         onHoverData(data);
       }
