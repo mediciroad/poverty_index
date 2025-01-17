@@ -40,14 +40,28 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
           (source as mapboxgl.GeoJSONSource).setData(response.data);
         }
 
+        // Use fixed numeric values for interpolation stops
         map.setPaintProperty('dc-census-tracts-fill', 'fill-color', [
           'interpolate',
           ['linear'],
           ['get', 'sum'],
-          response.statistics.min,
+          0,
           '#f7fbff',
-          response.statistics.max,
+          100,
+          '#6baed6',
+          500,
+          '#3182bd',
+          1000,
+          '#08519c',
+          5000,
           '#08306b'
+        ]);
+
+        map.setPaintProperty('dc-census-tracts-fill', 'fill-opacity', [
+          'case',
+          ['boolean', ['feature-state', 'hover'], false],
+          0.9,
+          0.7
         ]);
 
       } catch (error) {
