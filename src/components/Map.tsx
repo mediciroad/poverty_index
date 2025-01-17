@@ -43,7 +43,11 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
 
       } catch (error) {
         console.error('Error initializing map:', error);
-        toast.error('Failed to initialize map');
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to initialize map"
+        });
       }
     }
 
