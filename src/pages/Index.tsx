@@ -3,13 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Map from "@/components/Map";
 import { METRICS, INDICATORS } from "@/components/map/constants";
 
 const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [selectedIndicators, setSelectedIndicators] = useState<string[]>(METRICS); // Initialize with metrics
+  const [selectedIndicators, setSelectedIndicators] = useState<string[]>(METRICS);
   const [hoverData, setHoverData] = useState<Record<string, string>>({});
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
@@ -18,6 +19,10 @@ const Index = () => {
     if (!selectedIndicators.includes(value)) {
       setSelectedIndicators(prev => [...prev, value]);
     }
+  };
+
+  const removeIndicator = (indicator: string) => {
+    setSelectedIndicators(prev => prev.filter(i => i !== indicator));
   };
 
   return (
@@ -39,8 +44,27 @@ const Index = () => {
                 <CardTitle className="text-lg">Select Indicators</CardTitle>
               </CardHeader>
               <CardContent>
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {selectedIndicators.map((indicator) => (
+                    <Badge 
+                      key={indicator} 
+                      variant="secondary"
+                      className="flex items-center gap-1"
+                    >
+                      {indicator}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-4 w-4 p-0 hover:bg-transparent"
+                        onClick={() => removeIndicator(indicator)}
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </Badge>
+                  ))}
+                </div>
                 <Select onValueChange={handleIndicatorSelect}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full bg-white">
                     <SelectValue placeholder="Choose indicators..." />
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-gray-200 shadow-lg">
@@ -75,17 +99,38 @@ const Index = () => {
               </CardHeader>
               <CardContent>
                 <ScrollArea className="h-[400px]">
-                  <div className="space-y-4">
-                    {selectedIndicators.map((indicator) => (
-                      <div key={indicator} className="p-4 rounded-lg bg-accent/5">
-                        <h3 className="font-medium text-sm text-foreground/80">
-                          {indicator}
-                        </h3>
-                        <p className="text-2xl font-bold text-accent mt-1">
-                          {hoverData[indicator] || "N/A"}
-                        </p>
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="font-semibold mb-3 text-sm text-foreground/80">Metrics</h3>
+                      <div className="space-y-4">
+                        {METRICS.filter(m => selectedIndicators.includes(m)).map((metric) => (
+                          <div key={metric} className="p-4 rounded-lg bg-accent/5">
+                            <h4 className="font-medium text-sm text-foreground/80">
+                              {metric}
+                            </h4>
+                            <p className="text-2xl font-bold text-accent mt-1">
+                              {hoverData[metric] || "N/A"}
+                            </p>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
+                    
+                    <div>
+                      <h3 className="font-semibold mb-3 text-sm text-foreground/80">Selected Indicators</h3>
+                      <div className="space-y-4">
+                        {INDICATORS.filter(i => selectedIndicators.includes(i)).map((indicator) => (
+                          <div key={indicator} className="p-4 rounded-lg bg-accent/5">
+                            <h4 className="font-medium text-sm text-foreground/80">
+                              {indicator}
+                            </h4>
+                            <p className="text-2xl font-bold text-accent mt-1">
+                              {hoverData[indicator] || "N/A"}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </ScrollArea>
               </CardContent>

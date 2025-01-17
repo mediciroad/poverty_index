@@ -31,9 +31,9 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
         
         const map = new mapboxgl.Map({
           container: mapContainer.current,
-          style: 'mapbox://styles/mapbox/dark-v11',  // Using dark style
+          style: 'mapbox://styles/mapbox/dark-v11',
           center: [-77.0369, 38.9072],
-          zoom: 11,
+          zoom: 10, // Reduced zoom level to show more area
           pitch: 45,
         });
 

@@ -117,13 +117,15 @@ Deno.serve(async (req) => {
           };
         }
 
-        // Convert string values to numbers and handle null/undefined
+        // Convert string values to numbers and handle null, undefined, NaN or invalid numeric values
         const numericProperties = validSelectedColumns.reduce((acc, col) => {
           const value = tract[col];
-          // Handle null, undefined, or invalid numeric values
-          const numValue = value === null || value === undefined ? null : 
-                          typeof value === 'number' ? value :
-                          parseFloat(String(value).replace(/,/g, ''));
+          // Handle null, undefined, NaN or invalid numeric values
+          const numValue = value === null || value === undefined || isNaN(parseFloat(String(value).replace(/,/g, ''))) 
+            ? 0 
+            : typeof value === 'number' 
+              ? value 
+              : parseFloat(String(value).replace(/,/g, ''));
           return {
             ...acc,
             [col]: numValue
@@ -131,8 +133,7 @@ Deno.serve(async (req) => {
         }, {});
 
         // Calculate sum for choropleth intensity, excluding null values
-        const validValues = Object.values(numericProperties).filter(val => val !== null) as number[];
-        const sum = validValues.length > 0 ? validValues.reduce((a, b) => a + b, 0) : null;
+        const sum = Object.values(numericProperties).reduce((a, b) => a + b, 0);
 
         return {
           type: 'Feature',
