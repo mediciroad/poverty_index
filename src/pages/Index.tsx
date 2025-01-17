@@ -26,9 +26,9 @@ const Index = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-3rem)] bg-background"> {/* Adjust height to account for navbar */}
+    <div className="flex h-[calc(100vh-3rem)] bg-background overflow-hidden"> {/* Added overflow-hidden */}
       {/* Top bar with Add Indicator and Selected Indicators */}
-      <div className="fixed top-12 left-0 right-0 z-50 bg-card border-b border-border"> {/* Adjust top position */}
+      <div className="fixed top-12 left-0 right-0 z-50 bg-card border-b border-border">
         <div className="flex items-center p-2 gap-4">
           {/* Add Indicator Dropdown */}
           <div className="w-64 flex-shrink-0">
@@ -83,7 +83,7 @@ const Index = () => {
       </div>
 
       {/* Sidebar */}
-      <div className={`relative bg-card border-r border-border transition-all duration-300 mt-24 ${sidebarOpen ? 'w-80' : 'w-0'}`}> {/* Adjust margin top */}
+      <div className={`relative bg-card border-r border-border transition-all duration-300 mt-[4.5rem] ${sidebarOpen ? 'w-80' : 'w-0'}`}>
         <Button
           variant="ghost"
           size="icon"
@@ -125,7 +125,7 @@ const Index = () => {
         )}
       </div>
 
-      <div className="flex-1 mt-24"> {/* Adjust margin top */}
+      <div className="flex-1 mt-[4.5rem]">
         <div className="h-full">
           <Map 
             selectedIndicators={selectedIndicators}

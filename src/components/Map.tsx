@@ -75,7 +75,7 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
   }, [mapboxToken]);
 
   return (
-    <div className="relative w-full h-full min-h-[600px]">
+    <div className="relative w-full h-full">
       {!mapboxToken && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm">
           <input
