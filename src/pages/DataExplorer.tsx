@@ -15,7 +15,7 @@ const DataExplorer = () => {
     }
   });
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div className="p-4">Loading...</div>;
 
   const option = {
     title: {
@@ -73,8 +73,8 @@ const DataExplorer = () => {
   };
 
   return (
-    <div className="p-4">
-      <Card className="w-full h-[800px]">
+    <div className="p-4 h-[calc(100vh-3rem)]"> {/* Adjust height to account for navbar */}
+      <Card className="w-full h-full">
         <ReactECharts 
           option={option} 
           style={{ height: '100%', width: '100%' }}
