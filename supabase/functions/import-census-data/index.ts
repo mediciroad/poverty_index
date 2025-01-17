@@ -18,7 +18,6 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    // Get the CSV file from the request
     const formData = await req.formData()
     const file = formData.get('file')
 
@@ -37,6 +36,7 @@ serve(async (req) => {
 
     // Read and parse the CSV file
     const csvText = await file.text()
+    console.log('CSV content preview:', csvText.substring(0, 500)) // Log first 500 chars for debugging
     
     if (!csvText.trim()) {
       console.error('CSV file is empty')
@@ -57,7 +57,8 @@ serve(async (req) => {
         separator: ",",
       })
       console.log('Successfully parsed CSV. Row count:', rows.length)
-      console.log('Headers:', rows[0])
+      console.log('Column count:', rows[0]?.length)
+      console.log('First row:', JSON.stringify(rows[0]))
     } catch (parseError) {
       console.error('Failed to parse CSV:', parseError)
       return new Response(
@@ -69,7 +70,7 @@ serve(async (req) => {
       )
     }
 
-    if (rows.length === 0) {
+    if (!Array.isArray(rows) || rows.length === 0) {
       console.error('No data rows found in CSV')
       return new Response(
         JSON.stringify({ 
@@ -83,6 +84,11 @@ serve(async (req) => {
     // Process and validate the data
     const processedData = rows
       .map((row: any, index: number) => {
+        if (!Array.isArray(row)) {
+          console.log(`Row ${index} is not an array:`, row)
+          return null
+        }
+
         // Skip rows with null, undefined, or empty tract_id
         if (!row[1] || row[1].trim() === '') {
           console.log(`Row ${index + 1}: Missing tract_id`)
@@ -126,9 +132,9 @@ serve(async (req) => {
           field_bachelors: parseFloat(row[35]) || null
         }
 
-        // Log the first row for debugging
-        if (index === 0) {
-          console.log('First row data:', processedRow)
+        // Log detailed information for the first few rows
+        if (index < 3) {
+          console.log(`Row ${index + 1} data:`, JSON.stringify(processedRow))
         }
 
         // Validate that at least one field besides tract_id has a value
@@ -150,7 +156,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ 
           error: 'No valid rows found in CSV',
-          details: 'All rows were either empty, missing tract_id, or contained no valid data. Please check the CSV format and try again.'
+          details: 'All rows were either empty, missing tract_id, or contained no valid data. Please ensure your CSV has the correct column structure: state, tract_id, county, etc.'
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       )
