@@ -29,14 +29,60 @@ serve(async (req) => {
 
     // Read and parse the CSV file
     const csvText = await file.text()
-    const rows = parse(csvText, { skipFirstRow: true, columns: true })
+    
+    // Log the first few lines of the CSV for debugging
+    console.log('First 500 characters of CSV:', csvText.substring(0, 500))
+
+    // Parse CSV with more explicit options
+    const rows = parse(csvText, {
+      skipFirstRow: true,
+      separator: ",",
+      columns: [
+        "STATE",
+        "GEOID",
+        "COUNTY",
+        "DC_HPN_NAME",
+        "CODE",
+        "HPN_LABEL",
+        "GIS_ID",
+        "GLOBALID",
+        "Total population",
+        "Below poverty level",
+        "At or above poverty level",
+        "Total Population (One Race)",
+        "White Alone",
+        "Black or African American Alone",
+        "American Indian and Alaska Native Alone",
+        "Asian Alone",
+        "Native Hawaiian and Other Pacific Islander Alone",
+        "Some Other Race Alone",
+        "Two or More Races",
+        "geometry",
+        "Household Relationship",
+        "Family Type Children",
+        "Educational Attainment",
+        "Poverty Status",
+        "Poverty by Family Type",
+        "Disability Sex Age",
+        "Household Income",
+        "Food Stamps",
+        "Food Stamps SNAP",
+        "Employment 16+",
+        "Occupants Per Room",
+        "Rooms in Units",
+        "Housing Cost %",
+        "Health Insurance",
+        "Internet Subscriptions",
+        "Field Bachelor's"
+      ]
+    })
 
     console.log(`Processing ${rows.length} rows from CSV`)
 
     // Process and insert the data
     const processedData = rows.map((row: any) => ({
-      state: row['STATE'],
       tract_id: row['GEOID'],
+      state: row['STATE'],
       county: row['COUNTY'],
       dc_hpn_name: row['DC_HPN_NAME'],
       code: row['CODE'],
@@ -54,6 +100,7 @@ serve(async (req) => {
       native_hawaiian_pacific_islander_alone: parseInt(row['Native Hawaiian and Other Pacific Islander Alone']) || null,
       some_other_race_alone: parseInt(row['Some Other Race Alone']) || null,
       two_or_more_races: parseInt(row['Two or More Races']) || null,
+      geom: row['geometry'] ? JSON.parse(row['geometry']) : null,
       household_relationship: parseFloat(row['Household Relationship']) || null,
       family_type_children: parseFloat(row['Family Type Children']) || null,
       educational_attainment: parseFloat(row['Educational Attainment']) || null,
@@ -68,8 +115,7 @@ serve(async (req) => {
       housing_cost_percentage: parseFloat(row['Housing Cost %']) || null,
       health_insurance: parseFloat(row['Health Insurance']) || null,
       internet_subscriptions: parseFloat(row['Internet Subscriptions']) || null,
-      field_bachelors: parseFloat(row["Field Bachelor's"]) || null,
-      geom: row['geometry'] ? JSON.parse(row['geometry']) : null
+      field_bachelors: parseFloat(row["Field Bachelor's"]) || null
     }))
 
     // Insert the data in batches
