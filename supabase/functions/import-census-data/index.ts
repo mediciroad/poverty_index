@@ -8,7 +8,6 @@ const corsHeaders = {
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
@@ -24,23 +23,25 @@ serve(async (req) => {
     const file = formData.get('file')
 
     if (!file || !(file instanceof File)) {
+      console.error('No valid file found in request')
       return new Response(
         JSON.stringify({ error: 'No file uploaded' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       )
     }
 
+    console.log('File received:', file.name, 'Size:', file.size, 'Type:', file.type)
+
     // Read and parse the CSV file
     const csvText = await file.text()
     
     if (!csvText.trim()) {
+      console.error('CSV file is empty')
       return new Response(
         JSON.stringify({ error: 'CSV file is empty' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       )
     }
-
-    console.log('First 500 characters of CSV:', csvText.substring(0, 500))
 
     // Parse CSV with flexible options
     const rows = parse(csvText, {
@@ -48,9 +49,13 @@ serve(async (req) => {
       separator: ",",
     })
 
-    console.log(`Total rows from CSV: ${rows.length}`)
+    console.log('Parsed rows count:', rows.length)
+    if (rows.length > 0) {
+      console.log('First row sample:', rows[0])
+    }
 
     if (rows.length === 0) {
+      console.error('No data rows found in CSV')
       return new Response(
         JSON.stringify({ error: 'CSV file contains no data rows' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
@@ -60,14 +65,9 @@ serve(async (req) => {
     // Process and validate the data
     const processedData = rows
       .map((row: any, index: number) => {
-        // Log the first row to see its structure
-        if (index === 0) {
-          console.log('First row structure:', row)
-        }
-
         // Skip rows with null, undefined, or empty tract_id
         if (!row[1] || row[1].trim() === '') {
-          console.log(`Skipping row ${index + 1} due to missing tract_id:`, row)
+          console.log(`Row ${index + 1}: Missing tract_id`)
           return null
         }
 
@@ -108,18 +108,25 @@ serve(async (req) => {
           field_bachelors: parseFloat(row[35]) || null
         }
 
+        // Log the processed row for debugging
+        if (index === 0) {
+          console.log('First processed row:', processedRow)
+        }
+
         // Validate that at least one field besides tract_id has a value
         const hasData = Object.entries(processedRow)
           .some(([key, value]) => key !== 'tract_id' && value !== null)
 
         if (!hasData) {
-          console.log(`Skipping row ${index + 1} as it contains no valid data besides tract_id`)
+          console.log(`Row ${index + 1}: No valid data besides tract_id`)
           return null
         }
 
         return processedRow
       })
       .filter((row): row is NonNullable<typeof row> => row !== null)
+
+    console.log('Valid processed rows:', processedData.length)
 
     if (processedData.length === 0) {
       return new Response(
@@ -131,8 +138,6 @@ serve(async (req) => {
       )
     }
 
-    console.log(`Processing ${processedData.length} valid rows from CSV`)
-
     // Insert the data in batches
     const batchSize = 100
     let insertedCount = 0
@@ -140,6 +145,8 @@ serve(async (req) => {
     
     for (let i = 0; i < processedData.length; i += batchSize) {
       const batch = processedData.slice(i, i + batchSize)
+      console.log(`Processing batch ${i/batchSize + 1} of ${Math.ceil(processedData.length/batchSize)}`)
+      
       const { error } = await supabase
         .from('census_tracts')
         .upsert(batch, { 
@@ -182,7 +189,7 @@ serve(async (req) => {
     )
 
   } catch (error) {
-    console.error('Error:', error)
+    console.error('Unexpected error:', error)
     return new Response(
       JSON.stringify({ 
         error: 'An unexpected error occurred', 

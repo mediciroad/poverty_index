@@ -10,22 +10,33 @@ const CsvUploader = () => {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    // Validate file type
+    if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
+      toast.error('Please upload a CSV file');
+      return;
+    }
+
     setIsUploading(true);
     try {
       const formData = new FormData();
       formData.append('file', file);
 
+      console.log('Uploading file:', file.name, 'Size:', file.size);
+
       const { data, error } = await supabase.functions.invoke('import-census-data', {
         body: formData,
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error response:', error);
+        throw error;
+      }
 
       toast.success('CSV data imported successfully');
       console.log('Import response:', data);
     } catch (error) {
       console.error('Error uploading CSV:', error);
-      toast.error('Failed to import CSV data');
+      toast.error(error.message || 'Failed to import CSV data');
     } finally {
       setIsUploading(false);
     }
