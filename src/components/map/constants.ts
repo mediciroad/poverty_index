@@ -1,4 +1,4 @@
-export const VALID_COLUMNS = [
+export const METRICS = [
   'Total population',
   'Below poverty level',
   'At or above poverty level',
@@ -9,7 +9,10 @@ export const VALID_COLUMNS = [
   'Asian Alone',
   'Native Hawaiian and Other Pacific Islander Alone',
   'Some Other Race Alone',
-  'Two or More Races',
+  'Two or More Races'
+];
+
+export const INDICATORS = [
   'Household Relationship',
   'Family Type Children',
   'Educational Attainment',
@@ -27,3 +30,5 @@ export const VALID_COLUMNS = [
   'Internet Subscriptions',
   'Field Bachelor\'s'
 ];
+
+export const VALID_COLUMNS = [...METRICS, ...INDICATORS];

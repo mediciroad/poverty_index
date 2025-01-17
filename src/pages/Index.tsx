@@ -5,42 +5,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Map from "@/components/Map";
+import { METRICS, INDICATORS } from "@/components/map/constants";
 
 const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [selectedIndicators, setSelectedIndicators] = useState<string[]>([]);
+  const [selectedIndicators, setSelectedIndicators] = useState<string[]>(METRICS); // Initialize with metrics
   const [hoverData, setHoverData] = useState<Record<string, string>>({});
-
-  // Complete list of available indicators from the demographic_data table
-  const indicators = [
-    'Total population',
-    'Below poverty level',
-    'At or above poverty level',
-    'Total Population (One Race)',
-    'White Alone',
-    'Black or African American Alone',
-    'American Indian and Alaska Native Alone',
-    'Asian Alone',
-    'Native Hawaiian and Other Pacific Islander Alone',
-    'Some Other Race Alone',
-    'Two or More Races',
-    'Household Relationship',
-    'Family Type Children',
-    'Educational Attainment',
-    'Poverty Status',
-    'Poverty by Family Type',
-    'Disability Sex Age',
-    'Household Income',
-    'Food Stamps',
-    'Food Stamps SNAP',
-    'Employment 16+',
-    'Occupants Per Room',
-    'Rooms in Units',
-    'Housing Cost %',
-    'Health Insurance',
-    'Internet Subscriptions',
-    'Field Bachelor\'s'
-  ];
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
@@ -70,12 +40,27 @@ const Index = () => {
               </CardHeader>
               <CardContent>
                 <Select onValueChange={handleIndicatorSelect}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Choose indicators..." />
                   </SelectTrigger>
-                  <SelectContent>
-                    {indicators.map((indicator) => (
-                      <SelectItem key={indicator} value={indicator}>
+                  <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                    <div className="p-2 text-sm font-semibold text-gray-500">Metrics</div>
+                    {METRICS.map((metric) => (
+                      <SelectItem 
+                        key={metric} 
+                        value={metric}
+                        className="hover:bg-gray-100"
+                      >
+                        {metric}
+                      </SelectItem>
+                    ))}
+                    <div className="p-2 text-sm font-semibold text-gray-500 border-t mt-2">Indicators</div>
+                    {INDICATORS.map((indicator) => (
+                      <SelectItem 
+                        key={indicator} 
+                        value={indicator}
+                        className="hover:bg-gray-100"
+                      >
                         {indicator}
                       </SelectItem>
                     ))}
