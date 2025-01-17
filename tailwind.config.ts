@@ -48,6 +48,10 @@ export default {
           DEFAULT: "#ffffff",
           foreground: "#2d3748",
         },
+        popover: {
+          DEFAULT: "#ffffff",
+          foreground: "#2d3748",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
