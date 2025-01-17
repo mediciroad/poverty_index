@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { VALID_COLUMNS } from './constants';
+import { VALID_COLUMNS, METRICS, INDICATORS } from './constants';
 
 interface MapDataFetcherProps {
   map: mapboxgl.Map;
@@ -21,9 +21,15 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
         
         const validIndicators = selectedIndicators.filter(indicator => VALID_COLUMNS.includes(indicator));
         
+        // Log selected indicators categorized by type
+        const selectedMetrics = validIndicators.filter(indicator => METRICS.includes(indicator));
+        const selectedIndicatorsOnly = validIndicators.filter(indicator => INDICATORS.includes(indicator));
+        
+        console.log('Selected Metrics:', selectedMetrics);
+        console.log('Selected Indicators:', selectedIndicatorsOnly);
+        
         if (validIndicators.length === 0) {
           console.log('No valid indicators selected');
-          // Initialize with empty features to show tract outlines
           const source = map.getSource('dc-census-tracts');
           if (source && 'setData' in source) {
             console.log('Initializing map with empty features');
@@ -56,10 +62,19 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
           throw new Error('Invalid response structure');
         }
 
-        console.log('Number of features received:', response.data.features.length);
-        console.log('First feature data:', response.data.features[0]);
-        console.log('First feature geometry:', response.data.features[0]?.geometry);
-        console.log('First feature properties:', response.data.features[0]?.properties);
+        // Log sums for each feature
+        response.data.features.forEach((feature: any, index: number) => {
+          const indicatorSum = selectedIndicatorsOnly.reduce((sum, indicator) => {
+            const value = parseFloat(feature.properties[indicator]) || 0;
+            return sum + value;
+          }, 0);
+          
+          console.log(`Feature ${index} (Tract ${feature.properties.tract_id}) Indicator Sum:`, indicatorSum);
+          console.log('Individual values:', selectedIndicatorsOnly.map(indicator => ({
+            indicator,
+            value: feature.properties[indicator]
+          })));
+        });
 
         // Update map source with the new data
         const source = map.getSource('dc-census-tracts');
