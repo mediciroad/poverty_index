@@ -33,7 +33,9 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       if (onHoverData) {
         const hoverData: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          const value = e.features![0].properties[indicator.toLowerCase()];
+          // Convert indicator to lowercase for property lookup
+          const propertyName = indicator.toLowerCase().replace(/ /g, '_');
+          const value = e.features![0].properties[propertyName];
           hoverData[indicator] = value !== undefined ? value.toString() : 'N/A';
         });
         onHoverData(hoverData);
@@ -71,7 +73,9 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       if (onHoverData) {
         const data: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          const value = e.features![0].properties[indicator.toLowerCase()];
+          // Convert indicator to lowercase for property lookup
+          const propertyName = indicator.toLowerCase().replace(/ /g, '_');
+          const value = e.features![0].properties[propertyName];
           data[indicator] = value !== undefined ? value.toString() : 'N/A';
         });
         onHoverData(data);
