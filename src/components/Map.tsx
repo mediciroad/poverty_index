@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { dcCensusTractsData } from '../data/dcCensusTracts';
 
 interface MapProps {
   selectedIndicators?: string[];
@@ -45,7 +46,7 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
           // Add source for DC census tracts
           map.addSource('dc-census-tracts', {
             type: 'geojson',
-            data: 'https://opendata.dc.gov/datasets/DCGIS::census-tracts-in-2020/explore' // You'll need to replace this with actual GeoJSON data
+            data: dcCensusTractsData
           });
 
           // Add the choropleth layer
@@ -57,7 +58,7 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
               'fill-color': [
                 'interpolate',
                 ['linear'],
-                ['get', 'poverty_rate'], // This should match your data property
+                ['get', 'poverty_rate'],
                 0,
                 '#f7fbff',
                 0.5,
@@ -83,6 +84,9 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
             if (e.features && e.features.length > 0) {
               map.getCanvas().style.cursor = 'pointer';
               // You can emit an event here to update the sidebar with hover data
+              const feature = e.features[0];
+              const properties = feature.properties;
+              console.log('Hover data:', properties);
             }
           });
 
