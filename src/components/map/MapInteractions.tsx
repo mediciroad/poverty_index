@@ -63,20 +63,13 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
           }
         });
 
-        // Add selected indicators
+        // Add selected indicators and ensure Neighborhood is included
         selectedIndicators.forEach(indicator => {
           if (INDICATORS.includes(indicator)) {
-            // Special handling for Neighborhood
             if (indicator === 'Neighborhood') {
-              // Try both cases of the property name
-              const lowerValue = e.features![0].properties['dc_hpn_name'];
-              const upperValue = e.features![0].properties['DC_HPN_NAME'];
-              console.log('Neighborhood debug:', {
-                lowerCase: lowerValue,
-                upperCase: upperValue,
-                allProps: e.features![0].properties
-              });
-              hoverData[indicator] = lowerValue || upperValue || 'Unknown';
+              const neighborhood = e.features![0].properties['dc_hpn_name'] || e.features![0].properties['DC_HPN_NAME'] || 'Unknown';
+              console.log('Neighborhood value:', neighborhood);
+              hoverData[indicator] = neighborhood;
             } else {
               const value = e.features![0].properties[indicator];
               if (value !== null && value !== undefined) {
@@ -87,6 +80,12 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
             }
           }
         });
+
+        // Always include Neighborhood even if not in selectedIndicators
+        if (!selectedIndicators.includes('Neighborhood')) {
+          const neighborhood = e.features![0].properties['dc_hpn_name'] || e.features![0].properties['DC_HPN_NAME'] || 'Unknown';
+          hoverData['Neighborhood'] = neighborhood;
+        }
         
         onHoverData(hoverData);
       }
