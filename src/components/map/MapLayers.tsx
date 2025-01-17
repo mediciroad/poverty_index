@@ -31,7 +31,7 @@ export const MapLayers = ({ map }: MapLayersProps) => {
         paint: {
           'fill-color': [
             'case',
-            ['has', 'sum'],
+            ['get', 'has_data'],
             [
               'interpolate',
               ['linear'],
@@ -42,9 +42,14 @@ export const MapLayers = ({ map }: MapLayersProps) => {
               1000, '#1d4ed8',
               5000, '#1e3a8a'
             ],
-            '#e2e8f0'  // Default color when no data
+            '#64748b'  // Color for tracts with no data
           ],
-          'fill-opacity': 0.7
+          'fill-opacity': [
+            'case',
+            ['get', 'has_data'],
+            0.7,
+            0.3  // Lower opacity for tracts with no data
+          ]
         }
       });
     }

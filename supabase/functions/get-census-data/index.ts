@@ -107,43 +107,43 @@ Deno.serve(async (req) => {
       type: 'FeatureCollection',
       features: censusData.map(tract => {
         // Parse geometry from the jsonb column
-        let geometry;
-        try {
-          geometry = tract.geometry;
-          if (!geometry) {
-            console.warn('Missing geometry for tract:', tract.GEOID);
-          }
-        } catch (error) {
-          console.error('Error parsing geometry for tract:', tract.GEOID, error);
+        let geometry = tract.geometry;
+        if (!geometry) {
+          console.warn('Missing geometry for tract:', tract.GEOID);
+          // Provide an empty polygon as fallback
+          geometry = {
+            type: 'Polygon',
+            coordinates: [[]]
+          };
         }
 
         // Convert string values to numbers and handle null/undefined
         const numericProperties = validSelectedColumns.reduce((acc, column) => {
           const value = tract[column];
-          const numValue = value === null || value === undefined ? 0 : 
+          // Handle null, undefined, or invalid numeric values
+          const numValue = value === null || value === undefined ? null : 
                           typeof value === 'number' ? value :
-                          parseFloat(String(value).replace(/,/g, '')) || 0;
+                          parseFloat(String(value).replace(/,/g, ''));
           return {
             ...acc,
             [column]: numValue
           };
         }, {});
 
-        // Calculate sum for choropleth intensity
-        const sum = Object.values(numericProperties).reduce((a, b) => a + b, 0);
+        // Calculate sum for choropleth intensity, excluding null values
+        const validValues = Object.values(numericProperties).filter(val => val !== null) as number[];
+        const sum = validValues.length > 0 ? validValues.reduce((a, b) => a + b, 0) : null;
 
         return {
           type: 'Feature',
-          geometry: geometry || {
-            type: 'Polygon',
-            coordinates: [[]] // Empty polygon as fallback
-          },
+          geometry,
           properties: {
             tract_id: tract.GEOID,
             ...numericProperties,
             sum,
+            has_data: sum !== null,
             hover_string: validSelectedColumns
-              .map(col => `${col}: ${tract[col] || '0'}`)
+              .map(col => `${col}: ${tract[col] ?? 'No data'}`)
               .join('\n')
           }
         };
@@ -152,14 +152,13 @@ Deno.serve(async (req) => {
 
     console.log('Number of features generated:', geojsonData.features.length);
     console.log('Sample transformed feature:', geojsonData.features[0]);
-    console.log('Sample geometry:', geojsonData.features[0]?.geometry);
 
     return new Response(
       JSON.stringify({
         data: geojsonData,
         statistics: {
-          min: Math.min(...geojsonData.features.map(f => f.properties.sum)),
-          max: Math.max(...geojsonData.features.map(f => f.properties.sum))
+          min: Math.min(...geojsonData.features.map(f => f.properties.sum).filter(val => val !== null)),
+          max: Math.max(...geojsonData.features.map(f => f.properties.sum).filter(val => val !== null))
         }
       }),
       {
