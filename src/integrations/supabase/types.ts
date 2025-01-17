@@ -9,7 +9,39 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      census_tracts: {
+        Row: {
+          created_at: string
+          geom: Json | null
+          id: number
+          median_income: number | null
+          population: number | null
+          poverty_rate: number | null
+          tract_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          geom?: Json | null
+          id?: number
+          median_income?: number | null
+          population?: number | null
+          poverty_rate?: number | null
+          tract_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          geom?: Json | null
+          id?: number
+          median_income?: number | null
+          population?: number | null
+          poverty_rate?: number | null
+          tract_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
