@@ -5,6 +5,7 @@ import { SelectContent } from "./select/select-content"
 import { SelectItem } from "./select/select-item"
 import { SelectLabel } from "./select/select-label"
 import { SelectScrollUpButton, SelectScrollDownButton } from "./select/select-scroll-button"
+import { cn } from "@/lib/utils"
 
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
