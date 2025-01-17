@@ -30,20 +30,21 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         { hover: true }
       );
 
-      if (onHoverData) {
+      if (onHoverData && e.features[0].properties) {
         const hoverData: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          // Handle both metrics and indicators by converting to lowercase and replacing spaces
           const propertyName = indicator.toLowerCase().replace(/ /g, '_');
-          let value = e.features![0].properties[propertyName];
+          const value = e.features![0].properties[propertyName];
           
-          // Special handling for household_income and other numeric fields
-          if (typeof value === 'number') {
-            value = value.toString();
+          if (value !== null && value !== undefined) {
+            hoverData[indicator] = value.toString();
+          } else {
+            hoverData[indicator] = 'N/A';
           }
-          
-          hoverData[indicator] = value != null ? value.toString() : 'N/A';
         });
+        
+        // Log the data being sent
+        console.log('Hover data being sent:', hoverData);
         onHoverData(hoverData);
       }
     };
@@ -76,20 +77,21 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         );
       }
 
-      if (onHoverData) {
+      if (onHoverData && e.features[0].properties) {
         const data: Record<string, string> = {};
         selectedIndicators.forEach(indicator => {
-          // Handle both metrics and indicators by converting to lowercase and replacing spaces
           const propertyName = indicator.toLowerCase().replace(/ /g, '_');
-          let value = e.features![0].properties[propertyName];
+          const value = e.features![0].properties[propertyName];
           
-          // Special handling for household_income and other numeric fields
-          if (typeof value === 'number') {
-            value = value.toString();
+          if (value !== null && value !== undefined) {
+            data[indicator] = value.toString();
+          } else {
+            data[indicator] = 'N/A';
           }
-          
-          data[indicator] = value != null ? value.toString() : 'N/A';
         });
+        
+        // Log the data being sent
+        console.log('Click data being sent:', data);
         onHoverData(data);
       }
     };
