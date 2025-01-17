@@ -59,7 +59,12 @@ Deno.serve(async (req) => {
       throw new Error('Invalid request format: selectedColumns must be an array');
     }
 
-    const validSelectedColumns = requestData.selectedColumns.filter(col => VALID_COLUMNS.includes(col));
+    // Map 'Neighborhood' to 'DC_HPN_NAME' if it exists in selectedColumns
+    const columnsToFetch = requestData.selectedColumns.map(col => 
+      col === 'Neighborhood' ? 'DC_HPN_NAME' : col
+    );
+    
+    const validSelectedColumns = columnsToFetch.filter(col => VALID_COLUMNS.includes(col));
     console.log('Valid selected columns:', validSelectedColumns);
 
     if (validSelectedColumns.length === 0) {
@@ -118,17 +123,26 @@ Deno.serve(async (req) => {
           };
         }
 
+        // Map DC_HPN_NAME back to Neighborhood in properties
+        const properties: Record<string, any> = {
+          tract_id: tract.GEOID,
+        };
+
+        validSelectedColumns.forEach(col => {
+          const key = col === 'DC_HPN_NAME' ? 'Neighborhood' : col;
+          properties[key] = tract[col];
+        });
+
         // Convert string values to numbers and handle null, undefined, NaN or invalid numeric values
-        const numericProperties = validSelectedColumns.reduce((acc, col) => {
-          // Special handling for DC_HPN_NAME since it's not numeric
-          if (col === 'DC_HPN_NAME') {
+        const numericProperties = Object.entries(properties).reduce((acc, [key, value]) => {
+          // Skip Neighborhood since it's not numeric
+          if (key === 'Neighborhood') {
             return {
               ...acc,
-              [col]: tract[col] || null
+              [key]: value || 'Unknown'
             };
           }
           
-          const value = tract[col];
           const numValue = value === null || value === undefined || isNaN(parseFloat(String(value).replace(/,/g, ''))) 
             ? 0 
             : typeof value === 'number' 
@@ -136,25 +150,24 @@ Deno.serve(async (req) => {
               : parseFloat(String(value).replace(/,/g, ''));
           return {
             ...acc,
-            [col]: numValue
+            [key]: numValue
           };
         }, {});
 
-        // Calculate sum for choropleth intensity, excluding null values and DC_HPN_NAME
+        // Calculate sum for choropleth intensity, excluding Neighborhood
         const sum = Object.entries(numericProperties)
-          .filter(([key]) => key !== 'DC_HPN_NAME')
+          .filter(([key]) => key !== 'Neighborhood')
           .reduce((a, [_, b]) => a + b, 0);
 
         return {
           type: 'Feature',
           geometry,
           properties: {
-            tract_id: tract.GEOID,
             ...numericProperties,
             sum,
             has_data: sum !== null,
-            hover_string: validSelectedColumns
-              .map(col => `${col}: ${tract[col] ?? 'No data'}`)
+            hover_string: Object.entries(numericProperties)
+              .map(([key, value]) => `${key}: ${value}`)
               .join('\n')
           }
         };
