@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1'
 import { parse } from 'https://deno.land/std@0.181.0/encoding/csv.ts'
 
 const corsHeaders = {
@@ -24,13 +24,22 @@ serve(async (req) => {
     const file = formData.get('file')
 
     if (!file || !(file instanceof File)) {
-      throw new Error('No file uploaded')
+      return new Response(
+        JSON.stringify({ error: 'No file uploaded' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
     }
 
     // Read and parse the CSV file
     const csvText = await file.text()
     
-    // Log the first few lines of the CSV for debugging
+    if (!csvText.trim()) {
+      return new Response(
+        JSON.stringify({ error: 'CSV file is empty' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
+    }
+
     console.log('First 500 characters of CSV:', csvText.substring(0, 500))
 
     // Parse CSV with flexible options
@@ -39,24 +48,31 @@ serve(async (req) => {
       separator: ",",
     })
 
-    console.log(`Processing ${rows.length} rows from CSV`)
+    console.log(`Total rows from CSV: ${rows.length}`)
+
+    if (rows.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'CSV file contains no data rows' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
+    }
 
     // Process and validate the data
     const processedData = rows
-      .map((row: any) => {
+      .map((row: any, index: number) => {
         // Log the first row to see its structure
-        if (rows.indexOf(row) === 0) {
+        if (index === 0) {
           console.log('First row structure:', row)
         }
 
-        // Skip rows with null or empty tract_id
-        if (!row[1]) {
-          console.log('Skipping row due to missing tract_id:', row)
+        // Skip rows with null, undefined, or empty tract_id
+        if (!row[1] || row[1].trim() === '') {
+          console.log(`Skipping row ${index + 1} due to missing tract_id:`, row)
           return null
         }
 
-        return {
-          tract_id: row[1].trim(), // GEOID - ensure it's trimmed
+        const processedRow = {
+          tract_id: row[1].trim(),
           state: row[0] || null,
           county: row[2] || null,
           dc_hpn_name: row[3] || null,
@@ -91,16 +107,36 @@ serve(async (req) => {
           internet_subscriptions: parseFloat(row[34]) || null,
           field_bachelors: parseFloat(row[35]) || null
         }
+
+        // Validate that at least one field besides tract_id has a value
+        const hasData = Object.entries(processedRow)
+          .some(([key, value]) => key !== 'tract_id' && value !== null)
+
+        if (!hasData) {
+          console.log(`Skipping row ${index + 1} as it contains no valid data besides tract_id`)
+          return null
+        }
+
+        return processedRow
       })
-      .filter((row): row is NonNullable<typeof row> => row !== null) // Remove null entries
+      .filter((row): row is NonNullable<typeof row> => row !== null)
 
     if (processedData.length === 0) {
-      throw new Error('No valid rows found in CSV')
+      return new Response(
+        JSON.stringify({ 
+          error: 'No valid rows found in CSV',
+          details: 'All rows were either empty, missing tract_id, or contained no valid data'
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
     }
+
+    console.log(`Processing ${processedData.length} valid rows from CSV`)
 
     // Insert the data in batches
     const batchSize = 100
     let insertedCount = 0
+    let errors = []
     
     for (let i = 0; i < processedData.length; i += batchSize) {
       const batch = processedData.slice(i, i + batchSize)
@@ -113,11 +149,25 @@ serve(async (req) => {
 
       if (error) {
         console.error(`Error inserting batch ${i/batchSize + 1}:`, error)
-        throw error
+        errors.push(`Batch ${i/batchSize + 1}: ${error.message}`)
+      } else {
+        insertedCount += batch.length
+        console.log(`Successfully inserted batch ${i/batchSize + 1}`)
       }
-      
-      insertedCount += batch.length
-      console.log(`Successfully inserted batch ${i/batchSize + 1}`)
+    }
+
+    if (errors.length > 0) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Some batches failed to import',
+          details: errors,
+          rowsProcessed: insertedCount,
+          totalRows: rows.length,
+          validRows: processedData.length,
+          skippedRows: rows.length - processedData.length
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
     }
 
     return new Response(
@@ -125,27 +175,21 @@ serve(async (req) => {
         message: 'Data imported successfully', 
         rowsProcessed: insertedCount,
         totalRows: rows.length,
-        skippedRows: rows.length - insertedCount
+        validRows: processedData.length,
+        skippedRows: rows.length - processedData.length
       }),
-      { 
-        headers: { 
-          ...corsHeaders, 
-          'Content-Type': 'application/json' 
-        } 
-      }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     )
 
   } catch (error) {
     console.error('Error:', error)
     return new Response(
-      JSON.stringify({ error: error.message }),
-      { 
-        headers: { 
-          ...corsHeaders, 
-          'Content-Type': 'application/json' 
-        },
-        status: 400 
-      }
+      JSON.stringify({ 
+        error: 'An unexpected error occurred', 
+        details: error.message,
+        stack: error.stack
+      }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
     )
   }
 })
