@@ -41,53 +41,67 @@ serve(async (req) => {
 
     console.log(`Processing ${rows.length} rows from CSV`)
 
-    // Process and insert the data
-    const processedData = rows.map((row: any) => {
-      // Log the first row to see its structure
-      if (rows.indexOf(row) === 0) {
-        console.log('First row structure:', row)
-      }
+    // Process and validate the data
+    const processedData = rows
+      .map((row: any) => {
+        // Log the first row to see its structure
+        if (rows.indexOf(row) === 0) {
+          console.log('First row structure:', row)
+        }
 
-      return {
-        tract_id: row[1] || null, // GEOID
-        state: row[0] || null,
-        county: row[2] || null,
-        dc_hpn_name: row[3] || null,
-        code: row[4] || null,
-        hpn_label: row[5] || null,
-        gis_id: row[6] || null,
-        global_id: row[7] || null,
-        total_population: parseInt(row[8]) || null,
-        below_poverty_level: parseInt(row[9]) || null,
-        at_or_above_poverty_level: parseInt(row[10]) || null,
-        total_population_one_race: parseInt(row[11]) || null,
-        white_alone: parseInt(row[12]) || null,
-        black_or_african_american_alone: parseInt(row[13]) || null,
-        american_indian_alaska_native_alone: parseInt(row[14]) || null,
-        asian_alone: parseInt(row[15]) || null,
-        native_hawaiian_pacific_islander_alone: parseInt(row[16]) || null,
-        some_other_race_alone: parseInt(row[17]) || null,
-        two_or_more_races: parseInt(row[18]) || null,
-        household_relationship: parseFloat(row[20]) || null,
-        family_type_children: parseFloat(row[21]) || null,
-        educational_attainment: parseFloat(row[22]) || null,
-        poverty_by_family_type: parseFloat(row[24]) || null,
-        disability_sex_age: parseFloat(row[25]) || null,
-        household_income: parseFloat(row[26]) || null,
-        food_stamps: parseFloat(row[27]) || null,
-        food_stamps_snap: parseFloat(row[28]) || null,
-        employment_16_plus: parseFloat(row[29]) || null,
-        occupants_per_room: parseFloat(row[30]) || null,
-        rooms_in_units: parseFloat(row[31]) || null,
-        housing_cost_percentage: parseFloat(row[32]) || null,
-        health_insurance: parseFloat(row[33]) || null,
-        internet_subscriptions: parseFloat(row[34]) || null,
-        field_bachelors: parseFloat(row[35]) || null
-      }
-    })
+        // Skip rows with null or empty tract_id
+        if (!row[1]) {
+          console.log('Skipping row due to missing tract_id:', row)
+          return null
+        }
+
+        return {
+          tract_id: row[1].trim(), // GEOID - ensure it's trimmed
+          state: row[0] || null,
+          county: row[2] || null,
+          dc_hpn_name: row[3] || null,
+          code: row[4] || null,
+          hpn_label: row[5] || null,
+          gis_id: row[6] || null,
+          global_id: row[7] || null,
+          total_population: parseInt(row[8]) || null,
+          below_poverty_level: parseInt(row[9]) || null,
+          at_or_above_poverty_level: parseInt(row[10]) || null,
+          total_population_one_race: parseInt(row[11]) || null,
+          white_alone: parseInt(row[12]) || null,
+          black_or_african_american_alone: parseInt(row[13]) || null,
+          american_indian_alaska_native_alone: parseInt(row[14]) || null,
+          asian_alone: parseInt(row[15]) || null,
+          native_hawaiian_pacific_islander_alone: parseInt(row[16]) || null,
+          some_other_race_alone: parseInt(row[17]) || null,
+          two_or_more_races: parseInt(row[18]) || null,
+          household_relationship: parseFloat(row[20]) || null,
+          family_type_children: parseFloat(row[21]) || null,
+          educational_attainment: parseFloat(row[22]) || null,
+          poverty_by_family_type: parseFloat(row[24]) || null,
+          disability_sex_age: parseFloat(row[25]) || null,
+          household_income: parseFloat(row[26]) || null,
+          food_stamps: parseFloat(row[27]) || null,
+          food_stamps_snap: parseFloat(row[28]) || null,
+          employment_16_plus: parseFloat(row[29]) || null,
+          occupants_per_room: parseFloat(row[30]) || null,
+          rooms_in_units: parseFloat(row[31]) || null,
+          housing_cost_percentage: parseFloat(row[32]) || null,
+          health_insurance: parseFloat(row[33]) || null,
+          internet_subscriptions: parseFloat(row[34]) || null,
+          field_bachelors: parseFloat(row[35]) || null
+        }
+      })
+      .filter((row): row is NonNullable<typeof row> => row !== null) // Remove null entries
+
+    if (processedData.length === 0) {
+      throw new Error('No valid rows found in CSV')
+    }
 
     // Insert the data in batches
     const batchSize = 100
+    let insertedCount = 0
+    
     for (let i = 0; i < processedData.length; i += batchSize) {
       const batch = processedData.slice(i, i + batchSize)
       const { error } = await supabase
@@ -101,13 +115,17 @@ serve(async (req) => {
         console.error(`Error inserting batch ${i/batchSize + 1}:`, error)
         throw error
       }
+      
+      insertedCount += batch.length
       console.log(`Successfully inserted batch ${i/batchSize + 1}`)
     }
 
     return new Response(
       JSON.stringify({ 
         message: 'Data imported successfully', 
-        rowsProcessed: processedData.length 
+        rowsProcessed: insertedCount,
+        totalRows: rows.length,
+        skippedRows: rows.length - insertedCount
       }),
       { 
         headers: { 
