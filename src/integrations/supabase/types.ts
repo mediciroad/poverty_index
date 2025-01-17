@@ -141,6 +141,123 @@ export type Database = {
         }
         Relationships: []
       }
+      demographic_data: {
+        Row: {
+          "American Indian and Alaska Native Alone": string | null
+          "Asian Alone": string | null
+          "At or above poverty level": string | null
+          "Below poverty level": number | null
+          "Black or African American Alone": string | null
+          CODE: string | null
+          COUNTY: string | null
+          DC_HPN_NAME: string | null
+          "Disability Sex Age": number | null
+          "Educational Attainment": number | null
+          "Employment 16+": number | null
+          "Family Type Children": number | null
+          "Field Bachelor's": number | null
+          "Food Stamps": number | null
+          "Food Stamps SNAP": number | null
+          GEOID: string | null
+          geometry: Json | null
+          GIS_ID: string | null
+          GLOBALID: string | null
+          "Health Insurance": number | null
+          "Household Income": number | null
+          "Household Relationship": number | null
+          "Housing Cost %": number | null
+          HPN_LABEL: string | null
+          "Internet Subscriptions": number | null
+          "Native Hawaiian and Other Pacific Islander Alone": string | null
+          "Occupants Per Room": number | null
+          "Poverty by Family Type": number | null
+          "Poverty Status": number | null
+          "Rooms in Units": number | null
+          "Some Other Race Alone": string | null
+          STATE: string | null
+          "Total population": string | null
+          "Total Population (One Race)": string | null
+          "Two or More Races": string | null
+          "White Alone": string | null
+        }
+        Insert: {
+          "American Indian and Alaska Native Alone"?: string | null
+          "Asian Alone"?: string | null
+          "At or above poverty level"?: string | null
+          "Below poverty level"?: number | null
+          "Black or African American Alone"?: string | null
+          CODE?: string | null
+          COUNTY?: string | null
+          DC_HPN_NAME?: string | null
+          "Disability Sex Age"?: number | null
+          "Educational Attainment"?: number | null
+          "Employment 16+"?: number | null
+          "Family Type Children"?: number | null
+          "Field Bachelor's"?: number | null
+          "Food Stamps"?: number | null
+          "Food Stamps SNAP"?: number | null
+          GEOID?: string | null
+          geometry?: Json | null
+          GIS_ID?: string | null
+          GLOBALID?: string | null
+          "Health Insurance"?: number | null
+          "Household Income"?: number | null
+          "Household Relationship"?: number | null
+          "Housing Cost %"?: number | null
+          HPN_LABEL?: string | null
+          "Internet Subscriptions"?: number | null
+          "Native Hawaiian and Other Pacific Islander Alone"?: string | null
+          "Occupants Per Room"?: number | null
+          "Poverty by Family Type"?: number | null
+          "Poverty Status"?: number | null
+          "Rooms in Units"?: number | null
+          "Some Other Race Alone"?: string | null
+          STATE?: string | null
+          "Total population"?: string | null
+          "Total Population (One Race)"?: string | null
+          "Two or More Races"?: string | null
+          "White Alone"?: string | null
+        }
+        Update: {
+          "American Indian and Alaska Native Alone"?: string | null
+          "Asian Alone"?: string | null
+          "At or above poverty level"?: string | null
+          "Below poverty level"?: number | null
+          "Black or African American Alone"?: string | null
+          CODE?: string | null
+          COUNTY?: string | null
+          DC_HPN_NAME?: string | null
+          "Disability Sex Age"?: number | null
+          "Educational Attainment"?: number | null
+          "Employment 16+"?: number | null
+          "Family Type Children"?: number | null
+          "Field Bachelor's"?: number | null
+          "Food Stamps"?: number | null
+          "Food Stamps SNAP"?: number | null
+          GEOID?: string | null
+          geometry?: Json | null
+          GIS_ID?: string | null
+          GLOBALID?: string | null
+          "Health Insurance"?: number | null
+          "Household Income"?: number | null
+          "Household Relationship"?: number | null
+          "Housing Cost %"?: number | null
+          HPN_LABEL?: string | null
+          "Internet Subscriptions"?: number | null
+          "Native Hawaiian and Other Pacific Islander Alone"?: string | null
+          "Occupants Per Room"?: number | null
+          "Poverty by Family Type"?: number | null
+          "Poverty Status"?: number | null
+          "Rooms in Units"?: number | null
+          "Some Other Race Alone"?: string | null
+          STATE?: string | null
+          "Total population"?: string | null
+          "Total Population (One Race)"?: string | null
+          "Two or More Races"?: string | null
+          "White Alone"?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

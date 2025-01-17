@@ -6,37 +6,35 @@ interface RequestBody {
   selections?: string[];
 }
 
-// List of valid columns from the census_tracts table
+// List of valid columns from the demographic_data table
 const VALID_COLUMNS = [
-  'poverty_rate',
-  'median_income',
-  'population',
-  'total_population',
-  'below_poverty_level',
-  'at_or_above_poverty_level',
-  'total_population_one_race',
-  'white_alone',
-  'black_or_african_american_alone',
-  'american_indian_alaska_native_alone',
-  'asian_alone',
-  'native_hawaiian_pacific_islander_alone',
-  'some_other_race_alone',
-  'two_or_more_races',
-  'household_relationship',
-  'family_type_children',
-  'educational_attainment',
-  'poverty_by_family_type',
-  'disability_sex_age',
-  'household_income',
-  'food_stamps',
-  'food_stamps_snap',
-  'employment_16_plus',
-  'occupants_per_room',
-  'rooms_in_units',
-  'housing_cost_percentage',
-  'health_insurance',
-  'internet_subscriptions',
-  'field_bachelors'
+  'Total population',
+  'Below poverty level',
+  'At or above poverty level',
+  'Total Population (One Race)',
+  'White Alone',
+  'Black or African American Alone',
+  'American Indian and Alaska Native Alone',
+  'Asian Alone',
+  'Native Hawaiian and Other Pacific Islander Alone',
+  'Some Other Race Alone',
+  'Two or More Races',
+  'Household Relationship',
+  'Family Type Children',
+  'Educational Attainment',
+  'Poverty Status',
+  'Poverty by Family Type',
+  'Disability Sex Age',
+  'Household Income',
+  'Food Stamps',
+  'Food Stamps SNAP',
+  'Employment 16+',
+  'Occupants Per Room',
+  'Rooms in Units',
+  'Housing Cost %',
+  'Health Insurance',
+  'Internet Subscriptions',
+  'Field Bachelor\'s'
 ];
 
 Deno.serve(async (req) => {
@@ -61,12 +59,12 @@ Deno.serve(async (req) => {
 
     console.log('Querying with columns:', validSelectedColumns);
 
-    // Fetch census tract data including geometry and selected indicators
+    // Fetch demographic data including geometry
     const { data: censusData, error: censusError } = await supabaseClient
-      .from('census_tracts')
+      .from('demographic_data')
       .select(`
-        tract_id,
-        geom,
+        GEOID,
+        geometry,
         ${validSelectedColumns.join(',')}
       `)
 
@@ -80,18 +78,18 @@ Deno.serve(async (req) => {
       type: 'FeatureCollection',
       features: censusData.map(tract => ({
         type: 'Feature',
-        geometry: tract.geom,
+        geometry: tract.geometry,
         properties: {
-          tract_id: tract.tract_id,
+          tract_id: tract.GEOID,
           ...validSelectedColumns.reduce((acc, column) => ({
             ...acc,
-            [column]: tract[column]
+            [column]: parseFloat(tract[column]) || 0
           }), {}),
           // Calculate sum for choropleth intensity
           sum: validSelectedColumns.reduce((sum, column) => sum + (parseFloat(tract[column]) || 0), 0),
           // Create hover string with all indicator values
           hover_string: validSelectedColumns
-            .map(col => `${col.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}: ${tract[col] || 'N/A'}`)
+            .map(col => `${col}: ${tract[col] || 'N/A'}`)
             .join('\n')
         }
       }))

@@ -5,53 +5,42 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Map from "@/components/Map";
-import CsvUploader from "@/components/CsvUploader";
 
 const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedIndicators, setSelectedIndicators] = useState<string[]>([]);
   const [hoverData, setHoverData] = useState<Record<string, string>>({});
 
-  // Complete list of available indicators from the census_tracts table
+  // Complete list of available indicators from the demographic_data table
   const indicators = [
-    "poverty_rate",
-    "median_income",
-    "population",
-    "total_population",
-    "below_poverty_level",
-    "at_or_above_poverty_level",
-    "total_population_one_race",
-    "white_alone",
-    "black_or_african_american_alone",
-    "american_indian_alaska_native_alone",
-    "asian_alone",
-    "native_hawaiian_pacific_islander_alone",
-    "some_other_race_alone",
-    "two_or_more_races",
-    "household_relationship",
-    "family_type_children",
-    "educational_attainment",
-    "poverty_by_family_type",
-    "disability_sex_age",
-    "household_income",
-    "food_stamps",
-    "food_stamps_snap",
-    "employment_16_plus",
-    "occupants_per_room",
-    "rooms_in_units",
-    "housing_cost_percentage",
-    "health_insurance",
-    "internet_subscriptions",
-    "field_bachelors"
+    'Total population',
+    'Below poverty level',
+    'At or above poverty level',
+    'Total Population (One Race)',
+    'White Alone',
+    'Black or African American Alone',
+    'American Indian and Alaska Native Alone',
+    'Asian Alone',
+    'Native Hawaiian and Other Pacific Islander Alone',
+    'Some Other Race Alone',
+    'Two or More Races',
+    'Household Relationship',
+    'Family Type Children',
+    'Educational Attainment',
+    'Poverty Status',
+    'Poverty by Family Type',
+    'Disability Sex Age',
+    'Household Income',
+    'Food Stamps',
+    'Food Stamps SNAP',
+    'Employment 16+',
+    'Occupants Per Room',
+    'Rooms in Units',
+    'Housing Cost %',
+    'Health Insurance',
+    'Internet Subscriptions',
+    'Field Bachelor\'s'
   ];
-
-  // Format indicator names for display
-  const formatIndicatorName = (indicator: string) => {
-    return indicator
-      .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-  };
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
@@ -75,8 +64,6 @@ const Index = () => {
         
         {sidebarOpen && (
           <div className="p-4 animate-fade-in">
-            <CsvUploader />
-            
             <Card className="mb-6">
               <CardHeader>
                 <CardTitle className="text-lg">Select Indicators</CardTitle>
@@ -89,7 +76,7 @@ const Index = () => {
                   <SelectContent>
                     {indicators.map((indicator) => (
                       <SelectItem key={indicator} value={indicator}>
-                        {formatIndicatorName(indicator)}
+                        {indicator}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -107,7 +94,7 @@ const Index = () => {
                     {selectedIndicators.map((indicator) => (
                       <div key={indicator} className="p-4 rounded-lg bg-accent/5">
                         <h3 className="font-medium text-sm text-foreground/80">
-                          {formatIndicatorName(indicator)}
+                          {indicator}
                         </h3>
                         <p className="text-2xl font-bold text-accent mt-1">
                           {hoverData[indicator] || "N/A"}
