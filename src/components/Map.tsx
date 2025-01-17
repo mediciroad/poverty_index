@@ -78,12 +78,7 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
     <div className="relative w-full h-full min-h-[600px]">
       {!mapboxToken && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <input
-            type="text"
-            placeholder="Enter your Mapbox token"
-            className="w-96 px-4 py-2 border rounded"
-            onChange={(e) => setMapboxToken(e.target.value)}
-          />
+          <div className="animate-pulse">Loading map...</div>
         </div>
       )}
       
