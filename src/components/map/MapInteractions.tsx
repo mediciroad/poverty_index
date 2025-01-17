@@ -11,6 +11,7 @@ interface MapInteractionsProps {
 export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInteractionsProps) => {
   const hoveredStateId = useRef<string | null>(null);
   const [selectedTractId, setSelectedTractId] = useState<string | null>(null);
+  const popupRef = useRef<mapboxgl.Popup | null>(null);
 
   useEffect(() => {
     const handleMouseMove = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
@@ -30,6 +31,23 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         { source: 'dc-census-tracts', id: tractId },
         { hover: true }
       );
+
+      // Create or update popup
+      if (e.features[0].properties) {
+        const neighborhood = e.features[0].properties['dc_hpn_name'] || e.features[0].properties['DC_HPN_NAME'] || 'Unknown';
+        
+        if (!popupRef.current) {
+          popupRef.current = new mapboxgl.Popup({
+            closeButton: false,
+            className: 'bg-background/80 backdrop-blur-sm px-2 py-1 rounded shadow-lg'
+          });
+        }
+        
+        popupRef.current
+          .setLngLat(e.lngLat)
+          .setHTML(`<div class="text-sm font-medium">${neighborhood}</div>`)
+          .addTo(map);
+      }
 
       if (onHoverData && e.features[0].properties) {
         console.log('Raw feature properties:', e.features[0].properties); // Debug log for all properties
@@ -157,6 +175,11 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
           onHoverData({});
         }
       }
+      
+      // Remove popup
+      if (popupRef.current) {
+        popupRef.current.remove();
+      }
     };
 
     map.on('click', 'dc-census-tracts-fill', handleClick);
@@ -177,6 +200,12 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       map.off('mouseleave', 'dc-census-tracts-fill', handleMouseLeave);
       map.off('mouseenter', 'dc-census-tracts-fill', () => {});
       map.off('mouseleave', 'dc-census-tracts-fill', () => {});
+      
+      // Clean up popup
+      if (popupRef.current) {
+        popupRef.current.remove();
+        popupRef.current = null;
+      }
     };
   }, [map, onHoverData, selectedIndicators, selectedTractId]);
 
