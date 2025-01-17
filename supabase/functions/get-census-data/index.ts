@@ -73,12 +73,19 @@ Deno.serve(async (req) => {
       throw censusError;
     }
 
-    console.log('Sample census data:', censusData?.[0]);
+    console.log('Sample raw census data:', censusData?.[0]);
 
     // Transform into GeoJSON format
     const geojsonData = {
       type: 'FeatureCollection',
       features: censusData.map(tract => {
+        // Ensure geometry is properly parsed from the jsonb column
+        const geometry = tract.geometry;
+        
+        if (!geometry) {
+          console.error('Missing geometry for tract:', tract.GEOID);
+        }
+
         // Convert string values to numbers and handle null/undefined
         const numericProperties = validSelectedColumns.reduce((acc, column) => {
           const value = tract[column];
@@ -96,14 +103,17 @@ Deno.serve(async (req) => {
 
         return {
           type: 'Feature',
-          geometry: tract.geometry,
+          geometry: geometry || {
+            type: 'Polygon',
+            coordinates: [[]] // Empty polygon as fallback
+          },
           properties: {
             tract_id: tract.GEOID,
             ...numericProperties,
             sum,
             // Create hover string with all indicator values
             hover_string: validSelectedColumns
-              .map(col => `${col}: ${tract[col] || '0'}`)
+              .map(col => `${col}: ${tract[column] || '0'}`)
               .join('\n')
           }
         };
@@ -111,6 +121,7 @@ Deno.serve(async (req) => {
     };
 
     console.log('Sample transformed feature:', geojsonData.features[0]);
+    console.log('Sample geometry:', geojsonData.features[0]?.geometry);
 
     return new Response(
       JSON.stringify({

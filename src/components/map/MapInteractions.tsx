@@ -46,7 +46,6 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
     const handleClick = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
       if (e.features?.length) {
         console.log('Clicked feature:', e.features[0]);
-        // You can add more click interactions here
         const coordinates = e.lngLat;
         console.log('Click coordinates:', coordinates);
       }
@@ -65,7 +64,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       }
     };
 
-    // Add click event listener
+    // Add event listeners
     map.on('click', 'dc-census-tracts-fill', handleClick);
     map.on('mousemove', 'dc-census-tracts-fill', handleMouseMove);
     map.on('mouseleave', 'dc-census-tracts-fill', handleMouseLeave);
@@ -83,8 +82,8 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       map.off('click', 'dc-census-tracts-fill', handleClick);
       map.off('mousemove', 'dc-census-tracts-fill', handleMouseMove);
       map.off('mouseleave', 'dc-census-tracts-fill', handleMouseLeave);
-      map.off('mouseenter', 'dc-census-tracts-fill');
-      map.off('mouseleave', 'dc-census-tracts-fill');
+      map.off('mouseenter', 'dc-census-tracts-fill', () => {});
+      map.off('mouseleave', 'dc-census-tracts-fill', () => {});
     };
   }, [map, onHoverData, selectedIndicators]);
 
