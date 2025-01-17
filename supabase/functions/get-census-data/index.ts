@@ -64,6 +64,11 @@ Deno.serve(async (req) => {
       col === 'Neighborhood' ? 'DC_HPN_NAME' : col
     );
     
+    // Always include DC_HPN_NAME in the fetch
+    if (!columnsToFetch.includes('DC_HPN_NAME')) {
+      columnsToFetch.push('DC_HPN_NAME');
+    }
+    
     const validSelectedColumns = columnsToFetch.filter(col => VALID_COLUMNS.includes(col));
     console.log('Valid selected columns:', validSelectedColumns);
 
@@ -126,6 +131,7 @@ Deno.serve(async (req) => {
         // Map DC_HPN_NAME back to Neighborhood in properties
         const properties: Record<string, any> = {
           tract_id: tract.GEOID,
+          dc_hpn_name: tract.DC_HPN_NAME || 'Unknown', // Add this explicitly
         };
 
         validSelectedColumns.forEach(col => {
@@ -135,8 +141,8 @@ Deno.serve(async (req) => {
 
         // Convert string values to numbers and handle null, undefined, NaN or invalid numeric values
         const numericProperties = Object.entries(properties).reduce((acc, [key, value]) => {
-          // Skip Neighborhood since it's not numeric
-          if (key === 'Neighborhood') {
+          // Skip Neighborhood and dc_hpn_name since they're not numeric
+          if (key === 'Neighborhood' || key === 'dc_hpn_name') {
             return {
               ...acc,
               [key]: value || 'Unknown'
@@ -154,9 +160,9 @@ Deno.serve(async (req) => {
           };
         }, {});
 
-        // Calculate sum for choropleth intensity, excluding Neighborhood
+        // Calculate sum for choropleth intensity, excluding Neighborhood and dc_hpn_name
         const sum = Object.entries(numericProperties)
-          .filter(([key]) => key !== 'Neighborhood')
+          .filter(([key]) => key !== 'Neighborhood' && key !== 'dc_hpn_name')
           .reduce((a, [_, b]) => a + b, 0);
 
         return {
