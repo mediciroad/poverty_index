@@ -61,6 +61,7 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
         console.log('First feature geometry:', response.data.features[0]?.geometry);
         console.log('First feature properties:', response.data.features[0]?.properties);
 
+        // Update map source with the new data
         const source = map.getSource('dc-census-tracts');
         if (source && 'setData' in source) {
           console.log('Updating map source with data');
