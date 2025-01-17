@@ -118,15 +118,15 @@ Deno.serve(async (req) => {
         }
 
         // Convert string values to numbers and handle null/undefined
-        const numericProperties = validSelectedColumns.reduce((acc, column) => {
-          const value = tract[column];
+        const numericProperties = validSelectedColumns.reduce((acc, col) => {
+          const value = tract[col];
           // Handle null, undefined, or invalid numeric values
           const numValue = value === null || value === undefined ? null : 
                           typeof value === 'number' ? value :
                           parseFloat(String(value).replace(/,/g, ''));
           return {
             ...acc,
-            [column]: numValue
+            [col]: numValue
           };
         }, {});
 
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
             sum,
             has_data: sum !== null,
             hover_string: validSelectedColumns
-              .map(col => `${col}: ${tract[column] ?? 'No data'}`)
+              .map(col => `${col}: ${tract[col] ?? 'No data'}`)
               .join('\n')
           }
         };
