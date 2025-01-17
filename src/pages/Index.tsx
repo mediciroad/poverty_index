@@ -10,7 +10,7 @@ import { METRICS, INDICATORS } from "@/components/map/constants";
 
 const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [selectedIndicators, setSelectedIndicators] = useState<string[]>(METRICS);
+  const [selectedIndicators, setSelectedIndicators] = useState<string[]>([]);
   const [hoverData, setHoverData] = useState<Record<string, string>>({});
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
@@ -41,7 +41,7 @@ const Index = () => {
           <div className="p-4 animate-fade-in">
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle className="text-lg">Select Indicators</CardTitle>
+                <CardTitle className="text-lg">Indicators</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="mb-4 flex flex-wrap gap-2">
@@ -68,17 +68,6 @@ const Index = () => {
                     <SelectValue placeholder="Choose indicators..." />
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-gray-200 shadow-lg">
-                    <div className="p-2 text-sm font-semibold text-gray-500">Metrics</div>
-                    {METRICS.map((metric) => (
-                      <SelectItem 
-                        key={metric} 
-                        value={metric}
-                        className="hover:bg-gray-100"
-                      >
-                        {metric}
-                      </SelectItem>
-                    ))}
-                    <div className="p-2 text-sm font-semibold text-gray-500 border-t mt-2">Indicators</div>
                     {INDICATORS.map((indicator) => (
                       <SelectItem 
                         key={indicator} 
@@ -103,7 +92,7 @@ const Index = () => {
                     <div>
                       <h3 className="font-semibold mb-3 text-sm text-foreground/80">Metrics</h3>
                       <div className="space-y-4">
-                        {METRICS.filter(m => selectedIndicators.includes(m)).map((metric) => (
+                        {METRICS.map((metric) => (
                           <div key={metric} className="p-4 rounded-lg bg-accent/5">
                             <h4 className="font-medium text-sm text-foreground/80">
                               {metric}
@@ -116,21 +105,23 @@ const Index = () => {
                       </div>
                     </div>
                     
-                    <div>
-                      <h3 className="font-semibold mb-3 text-sm text-foreground/80">Selected Indicators</h3>
-                      <div className="space-y-4">
-                        {INDICATORS.filter(i => selectedIndicators.includes(i)).map((indicator) => (
-                          <div key={indicator} className="p-4 rounded-lg bg-accent/5">
-                            <h4 className="font-medium text-sm text-foreground/80">
-                              {indicator}
-                            </h4>
-                            <p className="text-2xl font-bold text-accent mt-1">
-                              {hoverData[indicator] || "N/A"}
-                            </p>
-                          </div>
-                        ))}
+                    {selectedIndicators.length > 0 && (
+                      <div>
+                        <h3 className="font-semibold mb-3 text-sm text-foreground/80">Selected Indicators</h3>
+                        <div className="space-y-4">
+                          {selectedIndicators.map((indicator) => (
+                            <div key={indicator} className="p-4 rounded-lg bg-accent/5">
+                              <h4 className="font-medium text-sm text-foreground/80">
+                                {indicator}
+                              </h4>
+                              <p className="text-2xl font-bold text-accent mt-1">
+                                {hoverData[indicator] || "N/A"}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </ScrollArea>
               </CardContent>

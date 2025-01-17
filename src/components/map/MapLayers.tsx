@@ -9,7 +9,6 @@ export const MapLayers = ({ map }: MapLayersProps) => {
   useEffect(() => {
     console.log('Initializing map layers');
     
-    // Add source with empty features initially
     if (!map.getSource('dc-census-tracts')) {
       console.log('Adding source to map');
       map.addSource('dc-census-tracts', {
@@ -21,7 +20,6 @@ export const MapLayers = ({ map }: MapLayersProps) => {
       });
     }
 
-    // Add fill layer for census tracts if it doesn't exist
     if (!map.getLayer('dc-census-tracts-fill')) {
       console.log('Adding fill layer');
       map.addLayer({
@@ -46,15 +44,16 @@ export const MapLayers = ({ map }: MapLayersProps) => {
           ],
           'fill-opacity': [
             'case',
-            ['get', 'has_data'],
-            0.7,
-            0.3  // Lower opacity for tracts with no data
+            ['boolean', ['feature-state', 'hover'], false],
+            0.8,
+            ['boolean', ['feature-state', 'selected'], false],
+            0.9,
+            0.6
           ]
         }
       });
     }
 
-    // Add outline layer for census tracts if it doesn't exist
     if (!map.getLayer('dc-census-tracts-outline')) {
       console.log('Adding outline layer');
       map.addLayer({
@@ -63,7 +62,14 @@ export const MapLayers = ({ map }: MapLayersProps) => {
         source: 'dc-census-tracts',
         paint: {
           'line-color': '#ef4444',
-          'line-width': 2
+          'line-width': [
+            'case',
+            ['boolean', ['feature-state', 'hover'], false],
+            3,
+            ['boolean', ['feature-state', 'selected'], false],
+            2.5,
+            2
+          ]
         }
       });
     }

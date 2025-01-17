@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 
 interface MapInteractionsProps {
@@ -9,67 +9,90 @@ interface MapInteractionsProps {
 
 export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInteractionsProps) => {
   const hoveredStateId = useRef<string | null>(null);
+  const [selectedTractId, setSelectedTractId] = useState<string | null>(null);
 
   useEffect(() => {
     const handleMouseMove = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
-      console.log('Mouse move event:', e.features);
+      if (!e.features?.length || selectedTractId) return;
       
-      if (e.features?.length && e.features[0].properties) {
-        console.log('Feature properties:', e.features[0].properties);
-        
-        if (hoveredStateId.current !== null) {
-          map.setFeatureState(
-            { source: 'dc-census-tracts', id: hoveredStateId.current },
-            { hover: false }
-          );
-        }
-        
-        const tractId = e.features[0].properties.tract_id;
-        hoveredStateId.current = tractId;
-        
-        map.setFeatureState(
-          { source: 'dc-census-tracts', id: tractId },
-          { hover: true }
-        );
-
-        if (onHoverData) {
-          const hoverData: Record<string, string> = {};
-          selectedIndicators.forEach(indicator => {
-            hoverData[indicator] = e.features![0].properties![indicator];
-          });
-          console.log('Hover data:', hoverData);
-          onHoverData(hoverData);
-        }
-      }
-    };
-
-    const handleClick = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
-      if (e.features?.length) {
-        console.log('Clicked feature:', e.features[0]);
-        const coordinates = e.lngLat;
-        console.log('Click coordinates:', coordinates);
-      }
-    };
-
-    const handleMouseLeave = () => {
       if (hoveredStateId.current !== null) {
         map.setFeatureState(
           { source: 'dc-census-tracts', id: hoveredStateId.current },
           { hover: false }
         );
       }
-      hoveredStateId.current = null;
+      
+      const tractId = e.features[0].properties.tract_id;
+      hoveredStateId.current = tractId;
+      
+      map.setFeatureState(
+        { source: 'dc-census-tracts', id: tractId },
+        { hover: true }
+      );
+
       if (onHoverData) {
-        onHoverData({});
+        const hoverData: Record<string, string> = {};
+        selectedIndicators.forEach(indicator => {
+          hoverData[indicator] = e.features![0].properties![indicator];
+        });
+        onHoverData(hoverData);
       }
     };
 
-    // Add event listeners
+    const handleClick = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
+      if (!e.features?.length) return;
+      
+      const tractId = e.features[0].properties.tract_id;
+      
+      if (selectedTractId === tractId) {
+        // Unselect if clicking the same tract
+        setSelectedTractId(null);
+        map.setFeatureState(
+          { source: 'dc-census-tracts', id: tractId },
+          { selected: false }
+        );
+      } else {
+        // Clear previous selection
+        if (selectedTractId) {
+          map.setFeatureState(
+            { source: 'dc-census-tracts', id: selectedTractId },
+            { selected: false }
+          );
+        }
+        // Set new selection
+        setSelectedTractId(tractId);
+        map.setFeatureState(
+          { source: 'dc-census-tracts', id: tractId },
+          { selected: true }
+        );
+      }
+
+      if (onHoverData) {
+        const data: Record<string, string> = {};
+        selectedIndicators.forEach(indicator => {
+          data[indicator] = e.features![0].properties![indicator];
+        });
+        onHoverData(data);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      if (hoveredStateId.current !== null && !selectedTractId) {
+        map.setFeatureState(
+          { source: 'dc-census-tracts', id: hoveredStateId.current },
+          { hover: false }
+        );
+        hoveredStateId.current = null;
+        if (onHoverData && !selectedTractId) {
+          onHoverData({});
+        }
+      }
+    };
+
     map.on('click', 'dc-census-tracts-fill', handleClick);
     map.on('mousemove', 'dc-census-tracts-fill', handleMouseMove);
     map.on('mouseleave', 'dc-census-tracts-fill', handleMouseLeave);
 
-    // Change cursor to pointer when hovering over census tracts
     map.on('mouseenter', 'dc-census-tracts-fill', () => {
       map.getCanvas().style.cursor = 'pointer';
     });
@@ -85,7 +108,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       map.off('mouseenter', 'dc-census-tracts-fill', () => {});
       map.off('mouseleave', 'dc-census-tracts-fill', () => {});
     };
-  }, [map, onHoverData, selectedIndicators]);
+  }, [map, onHoverData, selectedIndicators, selectedTractId]);
 
   return null;
 };
