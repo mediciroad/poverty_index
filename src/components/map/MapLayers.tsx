@@ -33,7 +33,7 @@ export const MapLayers = ({ map }: MapLayersProps) => {
             [
               'interpolate',
               ['linear'],
-              ['get', 'sum'],
+              ['/', ['coalesce', ['get', 'sum'], 0], ['max', 1, ['max', ['coalesce', ['get', 'sum'], 0]]]], // Normalize by max value
               0, '#e2e8f0',  // Light gray for zero values
               0.25, '#93c5fd', // Light blue at 25% of max
               0.5, '#3b82f6', // Medium blue at 50% of max
