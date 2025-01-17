@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { dcCensusTractsData } from '../data/dcCensusTracts';
+import { supabase } from '@/integrations/supabase/client';
 import { Feature, FeatureCollection, Polygon } from 'geojson';
+import { toast } from 'sonner';
 
 interface MapProps {
   selectedIndicators?: string[];
@@ -13,23 +14,63 @@ interface CensusTractProperties {
   poverty_rate: number;
   median_income: number;
   population: number;
+  sum?: number;
+  hover_string?: string;
 }
 
 const Map = ({ selectedIndicators = [] }: MapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<mapboxgl.Map | null>(null);
-  const [mapboxToken, setMapboxToken] = React.useState<string>('');
+  const [mapboxToken, setMapboxToken] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+
+  const fetchAndUpdateData = async () => {
+    if (!mapInstance.current) return;
+    
+    try {
+      setLoading(true);
+      
+      const { data, error } = await supabase.functions.invoke('get-census-data', {
+        body: {
+          selectedColumns: selectedIndicators,
+          selections: []  // Add selections here if implementing selection feature
+        }
+      });
+
+      if (error) throw error;
+
+      // Update the choropleth layer
+      if (mapInstance.current.getSource('dc-census-tracts')) {
+        mapInstance.current.getSource('dc-census-tracts').setData(data.data);
+      }
+
+      // Update the color expression based on the sum values
+      mapInstance.current.setPaintProperty('dc-census-tracts-fill', 'fill-color', [
+        'interpolate',
+        ['linear'],
+        ['get', 'sum'],
+        0,
+        '#f7fbff',
+        data.statistics.max,
+        '#08306b'
+      ]);
+
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      toast.error('Failed to update map data');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!mapContainer.current) return;
 
-    // Cleanup previous instance if it exists
     if (mapInstance.current) {
       mapInstance.current.remove();
       mapInstance.current = null;
     }
 
-    // Initialize map only if we have a token
     if (mapboxToken) {
       try {
         mapboxgl.accessToken = mapboxToken;
@@ -37,7 +78,7 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
         const map = new mapboxgl.Map({
           container: mapContainer.current,
           style: 'mapbox://styles/mapbox/dark-v11',
-          center: [-77.0369, 38.9072], // Washington DC coordinates
+          center: [-77.0369, 38.9072],
           zoom: 11,
           pitch: 45,
         });
@@ -49,15 +90,15 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
           'top-right'
         );
 
-        // Add source and layer when the map loads
         map.on('load', () => {
-          // Add source for DC census tracts
           map.addSource('dc-census-tracts', {
             type: 'geojson',
-            data: dcCensusTractsData
+            data: {
+              type: 'FeatureCollection',
+              features: []
+            }
           });
 
-          // Add the choropleth layer
           map.addLayer({
             id: 'dc-census-tracts-fill',
             type: 'fill',
@@ -66,17 +107,16 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
               'fill-color': [
                 'interpolate',
                 ['linear'],
-                ['get', 'poverty_rate'],
+                ['get', 'sum'],
                 0,
                 '#f7fbff',
-                0.5,
+                1,
                 '#08306b'
               ],
               'fill-opacity': 0.7
             }
           });
 
-          // Add outline layer
           map.addLayer({
             id: 'dc-census-tracts-outline',
             type: 'line',
@@ -87,34 +127,31 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
             }
           });
 
-          // Add hover effect
-          map.on('mousemove', 'dc-census-tracts-fill', (e) => {
-            if (e.features && e.features.length > 0) {
-              map.getCanvas().style.cursor = 'pointer';
-              const properties = e.features[0].properties as CensusTractProperties;
-              console.log('Hover data:', properties);
-            }
-          });
-
-          map.on('mouseleave', 'dc-census-tracts-fill', () => {
-            map.getCanvas().style.cursor = '';
-          });
+          // Initial data fetch
+          fetchAndUpdateData();
         });
 
         mapInstance.current = map;
       } catch (error) {
         console.error('Error initializing map:', error);
+        toast.error('Failed to initialize map');
       }
     }
 
-    // Cleanup function
     return () => {
       if (mapInstance.current) {
         mapInstance.current.remove();
         mapInstance.current = null;
       }
     };
-  }, [mapboxToken, selectedIndicators]);
+  }, [mapboxToken]);
+
+  // Fetch new data when indicators change
+  useEffect(() => {
+    if (mapboxToken && selectedIndicators.length > 0) {
+      fetchAndUpdateData();
+    }
+  }, [selectedIndicators]);
 
   return (
     <div className="relative w-full h-full min-h-[600px]">
@@ -126,6 +163,11 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
             className="w-96 px-4 py-2 border rounded"
             onChange={(e) => setMapboxToken(e.target.value)}
           />
+        </div>
+      )}
+      {loading && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/50">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
       )}
       <div ref={mapContainer} className="absolute inset-0 rounded-lg shadow-lg" />
