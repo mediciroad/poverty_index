@@ -62,6 +62,10 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
           value: feature.properties[indicator]
         })));
 
+        // Add sum to properties
+        feature.properties.sum = indicatorSum;
+        feature.properties.has_data = indicatorSum !== null;
+
         // Add all metrics to properties for hover/click display
         selectedMetrics.forEach(metric => {
           if (!(metric in feature.properties)) {
