@@ -27,6 +27,45 @@ const Index = () => {
 
   return (
     <div className="flex h-screen bg-background">
+      {/* Horizontal Indicators Bar */}
+      <div className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border p-2 flex items-center gap-2">
+        <div className="flex-1 flex items-center gap-2 overflow-x-auto">
+          {selectedIndicators.map((indicator) => (
+            <Badge 
+              key={indicator} 
+              variant="secondary"
+              className="flex items-center gap-1 px-3 py-1 bg-secondary text-secondary-foreground whitespace-nowrap"
+            >
+              {indicator}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-4 w-4 p-0 hover:bg-transparent"
+                onClick={() => removeIndicator(indicator)}
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </Badge>
+          ))}
+        </div>
+        <Select onValueChange={handleIndicatorSelect}>
+          <SelectTrigger className="w-[200px] bg-card border-secondary">
+            <SelectValue placeholder="Add indicator..." />
+          </SelectTrigger>
+          <SelectContent className="bg-card border border-border shadow-lg">
+            {INDICATORS.map((indicator) => (
+              <SelectItem 
+                key={indicator} 
+                value={indicator}
+                className="hover:bg-accent/10"
+              >
+                {indicator}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       <div className={`relative bg-card border-r border-border transition-all duration-300 ${sidebarOpen ? 'w-80' : 'w-0'}`}>
         <Button
           variant="ghost"
@@ -38,50 +77,7 @@ const Index = () => {
         </Button>
         
         {sidebarOpen && (
-          <div className="p-4 animate-fade-in">
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle className="text-lg">Indicators</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="mb-4 flex flex-wrap gap-2">
-                  {selectedIndicators.map((indicator) => (
-                    <Badge 
-                      key={indicator} 
-                      variant="secondary"
-                      className="flex items-center gap-1"
-                    >
-                      {indicator}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-4 w-4 p-0 hover:bg-transparent"
-                        onClick={() => removeIndicator(indicator)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </Badge>
-                  ))}
-                </div>
-                <Select onValueChange={handleIndicatorSelect}>
-                  <SelectTrigger className="w-full bg-white">
-                    <SelectValue placeholder="Select an indicator..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border border-gray-200 shadow-lg">
-                    {INDICATORS.map((indicator) => (
-                      <SelectItem 
-                        key={indicator} 
-                        value={indicator}
-                        className="hover:bg-gray-100"
-                      >
-                        {indicator}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </CardContent>
-            </Card>
-
+          <div className="p-4 animate-fade-in mt-14"> {/* Added margin-top to account for the indicator bar */}
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Selected Area Data</CardTitle>
@@ -104,24 +100,6 @@ const Index = () => {
                         ))}
                       </div>
                     </div>
-                    
-                    {selectedIndicators.length > 0 && (
-                      <div>
-                        <h3 className="font-semibold mb-3 text-sm text-foreground/80">Selected Indicators</h3>
-                        <div className="space-y-4">
-                          {selectedIndicators.map((indicator) => (
-                            <div key={indicator} className="p-4 rounded-lg bg-accent/5">
-                              <h4 className="font-medium text-sm text-foreground/80">
-                                {indicator}
-                              </h4>
-                              <p className="text-2xl font-bold text-accent mt-1">
-                                {hoverData[indicator] || "N/A"}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </ScrollArea>
               </CardContent>
@@ -130,7 +108,7 @@ const Index = () => {
         )}
       </div>
 
-      <div className="flex-1">
+      <div className="flex-1 mt-14"> {/* Added margin-top to account for the indicator bar */}
         <div className="h-full">
           <Map 
             selectedIndicators={selectedIndicators}
