@@ -16,7 +16,8 @@ export const MapLayers = ({ map }: MapLayersProps) => {
         data: {
           type: 'FeatureCollection',
           features: []
-        }
+        },
+        promoteId: 'tract_id' // This is crucial for feature state to work
       });
     }
 
