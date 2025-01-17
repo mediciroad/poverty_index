@@ -48,12 +48,16 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         selectedIndicators.forEach(indicator => {
           if (INDICATORS.includes(indicator)) {
             // Special handling for Neighborhood
-            const key = indicator === 'Neighborhood' ? 'DC_HPN_NAME' : indicator;
-            const value = e.features![0].properties[key];
-            if (value !== null && value !== undefined) {
-              hoverData[indicator] = value.toString();
+            if (indicator === 'Neighborhood') {
+              const value = e.features![0].properties['dc_hpn_name'];
+              hoverData[indicator] = value || 'Unknown';
             } else {
-              hoverData[indicator] = indicator === 'Neighborhood' ? 'Unknown' : '0';
+              const value = e.features![0].properties[indicator];
+              if (value !== null && value !== undefined) {
+                hoverData[indicator] = value.toString();
+              } else {
+                hoverData[indicator] = '0';
+              }
             }
           }
         });
@@ -107,12 +111,16 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         selectedIndicators.forEach(indicator => {
           if (INDICATORS.includes(indicator)) {
             // Special handling for Neighborhood
-            const key = indicator === 'Neighborhood' ? 'DC_HPN_NAME' : indicator;
-            const value = e.features![0].properties[key];
-            if (value !== null && value !== undefined) {
-              clickData[indicator] = value.toString();
+            if (indicator === 'Neighborhood') {
+              const value = e.features![0].properties['dc_hpn_name'];
+              clickData[indicator] = value || 'Unknown';
             } else {
-              clickData[indicator] = indicator === 'Neighborhood' ? 'Unknown' : '0';
+              const value = e.features![0].properties[indicator];
+              if (value !== null && value !== undefined) {
+                clickData[indicator] = value.toString();
+              } else {
+                clickData[indicator] = '0';
+              }
             }
           }
         });
