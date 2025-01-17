@@ -47,6 +47,17 @@ const Login = () => {
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out, clearing error');
         setError(null);
+      } else if (event === 'TOKEN_REFRESHED') {
+        console.log('Token refreshed successfully');
+        // Check if session is valid after token refresh
+        const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
+        if (currentSession) {
+          console.log('Valid session after token refresh, navigating to root');
+          navigate('/');
+        } else if (sessionError) {
+          console.error('Session error after token refresh:', sessionError);
+          setError('Session expired. Please sign in again.');
+        }
       } else if (event === 'USER_UPDATED' && !session) {
         console.log('User update failed');
         setError('Authentication failed. Please try again.');
@@ -55,8 +66,15 @@ const Login = () => {
 
     // Check initial session
     const checkInitialSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       console.log('Initial session check:', session ? 'exists' : 'null');
+      if (sessionError) {
+        console.error('Session error:', sessionError);
+        setError('Session error. Please sign in again.');
+        // Clear any invalid session data
+        await supabase.auth.signOut();
+        return;
+      }
       if (session) {
         console.log('Found existing session, navigating to root');
         // If we're on the Lovable editor URL, redirect to the preview URL
