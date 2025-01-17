@@ -22,35 +22,35 @@ export default {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        background: "#1A1F2C", // Dark base
+        foreground: "#FFFFFF", // White text
         primary: {
-          DEFAULT: "#1a1f2c",
-          foreground: "#ffffff",
+          DEFAULT: "#9b87f5", // Purple accent
+          foreground: "#FFFFFF",
         },
         secondary: {
-          DEFAULT: "#9b87f5",
-          foreground: "#ffffff",
+          DEFAULT: "#403E43", // Charcoal gray
+          foreground: "#FFFFFF",
         },
         accent: {
-          DEFAULT: "#1EAEDB",
-          foreground: "#ffffff",
+          DEFAULT: "#0FA0CE", // Bright blue accent
+          foreground: "#FFFFFF",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: "#8E9196", // Neutral gray
+          foreground: "#F1F1F1",
         },
         card: {
-          DEFAULT: "#ffffff",
-          foreground: "#2d3748",
+          DEFAULT: "#221F26", // Dark charcoal
+          foreground: "#FFFFFF",
         },
         popover: {
-          DEFAULT: "#ffffff",
-          foreground: "#2d3748",
+          DEFAULT: "#221F26", // Dark charcoal
+          foreground: "#FFFFFF",
         },
       },
       borderRadius: {

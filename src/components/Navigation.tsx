@@ -5,14 +5,14 @@ const Navigation = () => {
   const location = useLocation();
   
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border h-12 flex items-center px-4">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/80 backdrop-blur-sm border-b border-border/50 h-12 flex items-center px-4">
       <div className="flex space-x-4">
         <Link 
           to="/" 
           className={`flex items-center space-x-2 px-3 py-2 rounded-md transition-colors ${
             location.pathname === "/" 
-              ? "bg-accent text-accent-foreground" 
-              : "hover:bg-accent/10"
+              ? "bg-primary text-primary-foreground" 
+              : "hover:bg-primary/10"
           }`}
         >
           <Map className="w-4 h-4" />
@@ -22,8 +22,8 @@ const Navigation = () => {
           to="/explore" 
           className={`flex items-center space-x-2 px-3 py-2 rounded-md transition-colors ${
             location.pathname === "/explore" 
-              ? "bg-accent text-accent-foreground" 
-              : "hover:bg-accent/10"
+              ? "bg-primary text-primary-foreground" 
+              : "hover:bg-primary/10"
           }`}
         >
           <BarChart2 className="w-4 h-4" />
