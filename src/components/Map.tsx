@@ -47,8 +47,8 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
         const map = new mapboxgl.Map({
           container: mapContainer.current,
           style: 'mapbox://styles/mapbox/dark-v11',
-          center: [-77.0369, 38.9072],
-          zoom: 10,
+          center: [-77.0369, 38.9072], // Washington DC coordinates
+          zoom: 11.5, // Increased zoom level
           pitch: 45,
         });
 
