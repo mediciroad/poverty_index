@@ -49,19 +49,23 @@ export const MapDataFetcher = ({ map, selectedIndicators }: MapDataFetcherProps)
           throw error;
         }
 
-        console.log('Received data from Supabase:', response);
+        console.log('Raw response from Supabase:', response);
         
         if (!response?.data?.features) {
           console.error('Invalid response structure:', response);
           throw new Error('Invalid response structure');
         }
 
-        console.log('Sample feature:', response.data.features[0]);
+        console.log('Number of features received:', response.data.features.length);
+        console.log('First feature data:', response.data.features[0]);
+        console.log('First feature geometry:', response.data.features[0]?.geometry);
+        console.log('First feature properties:', response.data.features[0]?.properties);
 
         const source = map.getSource('dc-census-tracts');
         if (source && 'setData' in source) {
           console.log('Updating map source with data');
           (source as mapboxgl.GeoJSONSource).setData(response.data);
+          console.log('Map source updated successfully');
         } else {
           console.error('Source not found or invalid');
         }
