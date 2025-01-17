@@ -65,7 +65,7 @@ const Index = () => {
                 </div>
                 <Select onValueChange={handleIndicatorSelect}>
                   <SelectTrigger className="w-full bg-white">
-                    <SelectValue placeholder="Choose indicators..." />
+                    <SelectValue placeholder="Select an indicator..." />
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-gray-200 shadow-lg">
                     {INDICATORS.map((indicator) => (
