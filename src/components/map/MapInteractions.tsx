@@ -32,7 +32,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       );
 
       if (onHoverData && e.features[0].properties) {
-        console.log('Hover properties:', e.features[0].properties); // Debug log
+        console.log('Raw feature properties:', e.features[0].properties); // Debug log for all properties
         const hoverData: Record<string, string> = {};
         
         // Always include all metrics
@@ -51,9 +51,14 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
             // Special handling for Neighborhood
             if (indicator === 'Neighborhood') {
               // Try both cases of the property name
-              const value = e.features![0].properties['dc_hpn_name'] || e.features![0].properties['DC_HPN_NAME'];
-              console.log('Neighborhood value:', { value }); // Debug log for neighborhood
-              hoverData[indicator] = value || 'Unknown';
+              const lowerValue = e.features![0].properties['dc_hpn_name'];
+              const upperValue = e.features![0].properties['DC_HPN_NAME'];
+              console.log('Neighborhood debug:', {
+                lowerCase: lowerValue,
+                upperCase: upperValue,
+                allProps: e.features![0].properties
+              });
+              hoverData[indicator] = lowerValue || upperValue || 'Unknown';
             } else {
               const value = e.features![0].properties[indicator];
               if (value !== null && value !== undefined) {
@@ -100,7 +105,6 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       if (onHoverData && e.features[0].properties) {
         const clickData: Record<string, string> = {};
         
-        // Debug log to check properties on click
         console.log('Click Properties:', e.features[0].properties);
         
         // Always include all metrics
@@ -119,9 +123,14 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
             // Special handling for Neighborhood
             if (indicator === 'Neighborhood') {
               // Try both cases of the property name
-              const value = e.features![0].properties['dc_hpn_name'] || e.features![0].properties['DC_HPN_NAME'];
-              console.log('Neighborhood value on click:', value); // Debug log for neighborhood on click
-              clickData[indicator] = value || 'Unknown';
+              const lowerValue = e.features![0].properties['dc_hpn_name'];
+              const upperValue = e.features![0].properties['DC_HPN_NAME'];
+              console.log('Neighborhood click debug:', {
+                lowerCase: lowerValue,
+                upperCase: upperValue,
+                allProps: e.features![0].properties
+              });
+              clickData[indicator] = lowerValue || upperValue || 'Unknown';
             } else {
               const value = e.features![0].properties[indicator];
               if (value !== null && value !== undefined) {
