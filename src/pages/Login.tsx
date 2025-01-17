@@ -21,6 +21,13 @@ const Login = () => {
       // Remove the hash to prevent it from staying in browser history
       window.location.hash = '';
       console.log('Attempting to navigate to root');
+      
+      // If we're on the preview URL, redirect to the actual app URL
+      if (window.location.href.includes('lovable.dev')) {
+        window.location.href = 'https://preview--mapmetric-vision.lovable.app/';
+        return;
+      }
+      
       navigate('/');
       return;
     }
@@ -31,6 +38,11 @@ const Login = () => {
 
       if (event === 'SIGNED_IN') {
         console.log('User signed in, navigating to root');
+        // If we're on the preview URL, redirect to the actual app URL
+        if (window.location.href.includes('lovable.dev')) {
+          window.location.href = 'https://preview--mapmetric-vision.lovable.app/';
+          return;
+        }
         navigate('/');
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out, clearing error');
@@ -47,6 +59,11 @@ const Login = () => {
       console.log('Initial session check:', session ? 'exists' : 'null');
       if (session) {
         console.log('Found existing session, navigating to root');
+        // If we're on the preview URL, redirect to the actual app URL
+        if (window.location.href.includes('lovable.dev')) {
+          window.location.href = 'https://preview--mapmetric-vision.lovable.app/';
+          return;
+        }
         navigate('/');
       }
     };
