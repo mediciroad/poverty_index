@@ -63,7 +63,6 @@ const Index = () => {
 
   return (
     <div className="flex h-screen bg-background">
-      {/* Sidebar */}
       <div className={`relative bg-card border-r border-border transition-all duration-300 ${sidebarOpen ? 'w-80' : 'w-0'}`}>
         <Button
           variant="ghost"
@@ -123,10 +122,12 @@ const Index = () => {
         )}
       </div>
 
-      {/* Main Content */}
       <div className="flex-1">
         <div className="h-full">
-          <Map selectedIndicators={selectedIndicators} />
+          <Map 
+            selectedIndicators={selectedIndicators}
+            onHoverData={setHoverData}
+          />
         </div>
       </div>
     </div>

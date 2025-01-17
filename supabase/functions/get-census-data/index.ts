@@ -7,7 +7,6 @@ interface RequestBody {
 }
 
 Deno.serve(async (req) => {
-  // Handle CORS
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -18,45 +17,52 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     )
 
-    // Get request body
     const { selectedColumns, selections = [] } = await req.json() as RequestBody
 
-    // Fetch census tract data from the database
+    // Fetch census tract data including geometry and selected indicators
     const { data: censusData, error: censusError } = await supabaseClient
       .from('census_tracts')
-      .select('*')
+      .select(`
+        tract_id,
+        geom,
+        ${selectedColumns.join(',')}
+      `)
 
     if (censusError) throw censusError
 
-    // Process the data similar to the Flask implementation
-    const processedData = censusData.map(tract => {
-      // Calculate sum of selected indicators
-      const sum = selectedColumns.reduce((acc, col) => acc + (tract[col] || 0), 0)
-      
-      return {
-        GEOID: tract.tract_id,
-        sum,
-        ...tract,
-        hover_string: selectedColumns.filter(col => tract[col] === 1).join(', ')
-      }
-    })
+    // Transform into GeoJSON format
+    const geojsonData = {
+      type: 'FeatureCollection',
+      features: censusData.map(tract => ({
+        type: 'Feature',
+        geometry: tract.geom,
+        properties: {
+          tract_id: tract.tract_id,
+          ...selectedColumns.reduce((acc, column) => ({
+            ...acc,
+            [column]: tract[column]
+          }), {}),
+          // Calculate sum for choropleth intensity
+          sum: selectedColumns.reduce((sum, column) => sum + (parseFloat(tract[column]) || 0), 0),
+          // Create hover string with all indicator values
+          hover_string: selectedColumns
+            .map(col => `${col.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}: ${tract[col] || 'N/A'}`)
+            .join('\n')
+        }
+      }))
+    }
 
-    // Calculate statistics
-    const maxValue = Math.max(...processedData.map(d => d.sum))
-    const meanValue = processedData.reduce((acc, d) => acc + d.sum, 0) / processedData.length
-
-    // If there are selections, filter the data
-    const highlightedData = selections.length > 0
-      ? processedData.filter(d => selections.includes(d.GEOID))
-      : []
+    // Calculate statistics for color scaling
+    const sums = geojsonData.features.map(f => f.properties.sum)
+    const maxValue = Math.max(...sums)
+    const minValue = Math.min(...sums)
 
     return new Response(
       JSON.stringify({
-        data: processedData,
-        highlights: highlightedData,
+        data: geojsonData,
         statistics: {
-          max: maxValue,
-          mean: meanValue
+          min: minValue,
+          max: maxValue
         }
       }),
       {

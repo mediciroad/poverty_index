@@ -7,22 +7,22 @@ import { toast } from 'sonner';
 
 interface MapProps {
   selectedIndicators?: string[];
+  onHoverData?: (data: Record<string, string>) => void;
 }
 
 interface CensusTractProperties {
-  TRACT: string;
-  poverty_rate: number;
-  median_income: number;
-  population: number;
-  sum?: number;
-  hover_string?: string;
+  tract_id: string;
+  sum: number;
+  hover_string: string;
+  [key: string]: any;
 }
 
-const Map = ({ selectedIndicators = [] }: MapProps) => {
+const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<mapboxgl.Map | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const hoveredStateId = useRef<string | null>(null);
 
   const fetchAndUpdateData = async () => {
     if (!mapInstance.current) return;
@@ -30,10 +30,10 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
     try {
       setLoading(true);
       
-      const { data, error } = await supabase.functions.invoke('get-census-data', {
+      const { data: response, error } = await supabase.functions.invoke('get-census-data', {
         body: {
           selectedColumns: selectedIndicators,
-          selections: []  // Add selections here if implementing selection feature
+          selections: []
         }
       });
 
@@ -42,17 +42,17 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
       // Update the choropleth layer
       const source = mapInstance.current.getSource('dc-census-tracts');
       if (source && 'setData' in source) {
-        (source as mapboxgl.GeoJSONSource).setData(data.data);
+        (source as mapboxgl.GeoJSONSource).setData(response.data);
       }
 
-      // Update the color expression based on the sum values
+      // Update the color expression based on the values
       mapInstance.current.setPaintProperty('dc-census-tracts-fill', 'fill-color', [
         'interpolate',
         ['linear'],
         ['get', 'sum'],
-        0,
+        response.statistics.min,
         '#f7fbff',
-        data.statistics.max,
+        response.statistics.max,
         '#08306b'
       ]);
 
@@ -105,16 +105,13 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
             type: 'fill',
             source: 'dc-census-tracts',
             paint: {
-              'fill-color': [
-                'interpolate',
-                ['linear'],
-                ['get', 'sum'],
-                0,
-                '#f7fbff',
-                1,
-                '#08306b'
-              ],
-              'fill-opacity': 0.7
+              'fill-color': '#f7fbff',
+              'fill-opacity': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                0.9,
+                0.7
+              ]
             }
           });
 
@@ -125,6 +122,48 @@ const Map = ({ selectedIndicators = [] }: MapProps) => {
             paint: {
               'line-color': '#ffffff',
               'line-width': 0.5
+            }
+          });
+
+          // Add hover interaction
+          map.on('mousemove', 'dc-census-tracts-fill', (e) => {
+            if (e.features?.length && e.features[0].properties) {
+              if (hoveredStateId.current !== null) {
+                map.setFeatureState(
+                  { source: 'dc-census-tracts', id: hoveredStateId.current },
+                  { hover: false }
+                );
+              }
+              
+              const tractId = e.features[0].properties.tract_id;
+              hoveredStateId.current = tractId;
+              
+              map.setFeatureState(
+                { source: 'dc-census-tracts', id: tractId },
+                { hover: true }
+              );
+
+              // Update hover data in parent component
+              if (onHoverData) {
+                const hoverData: Record<string, string> = {};
+                selectedIndicators.forEach(indicator => {
+                  hoverData[indicator] = e.features[0].properties[indicator];
+                });
+                onHoverData(hoverData);
+              }
+            }
+          });
+
+          map.on('mouseleave', 'dc-census-tracts-fill', () => {
+            if (hoveredStateId.current !== null) {
+              map.setFeatureState(
+                { source: 'dc-census-tracts', id: hoveredStateId.current },
+                { hover: false }
+              );
+            }
+            hoveredStateId.current = null;
+            if (onHoverData) {
+              onHoverData({});
             }
           });
 
