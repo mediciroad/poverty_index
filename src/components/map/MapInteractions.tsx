@@ -47,11 +47,13 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         // Add selected indicators
         selectedIndicators.forEach(indicator => {
           if (INDICATORS.includes(indicator)) {
-            const value = e.features![0].properties[indicator];
+            // Special handling for Neighborhood
+            const key = indicator === 'Neighborhood' ? 'DC_HPN_NAME' : indicator;
+            const value = e.features![0].properties[key];
             if (value !== null && value !== undefined) {
               hoverData[indicator] = value.toString();
             } else {
-              hoverData[indicator] = '0';
+              hoverData[indicator] = indicator === 'Neighborhood' ? 'Unknown' : '0';
             }
           }
         });
@@ -104,11 +106,13 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         // Add selected indicators
         selectedIndicators.forEach(indicator => {
           if (INDICATORS.includes(indicator)) {
-            const value = e.features![0].properties[indicator];
+            // Special handling for Neighborhood
+            const key = indicator === 'Neighborhood' ? 'DC_HPN_NAME' : indicator;
+            const value = e.features![0].properties[key];
             if (value !== null && value !== undefined) {
               clickData[indicator] = value.toString();
             } else {
-              clickData[indicator] = '0';
+              clickData[indicator] = indicator === 'Neighborhood' ? 'Unknown' : '0';
             }
           }
         });

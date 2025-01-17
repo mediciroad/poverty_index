@@ -13,6 +13,7 @@ export const METRICS = [
 ];
 
 export const INDICATORS = [
+  'Neighborhood',
   'Household Relationship',
   'Family Type Children',
   'Educational Attainment',
@@ -31,4 +32,6 @@ export const INDICATORS = [
   'Field Bachelor\'s'
 ];
 
-export const VALID_COLUMNS = [...METRICS, ...INDICATORS];
+export const VALID_COLUMNS = [...METRICS, ...INDICATORS.map(indicator => 
+  indicator === 'Neighborhood' ? 'DC_HPN_NAME' : indicator
+)];
