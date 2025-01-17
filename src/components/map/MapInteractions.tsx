@@ -52,7 +52,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
             if (indicator === 'Neighborhood') {
               // Try both cases of the property name
               const value = e.features![0].properties['dc_hpn_name'] || e.features![0].properties['DC_HPN_NAME'];
-              console.log('Neighborhood value:', value);
+              console.log('Neighborhood value:', { value }); // Debug log for neighborhood
               hoverData[indicator] = value || 'Unknown';
             } else {
               const value = e.features![0].properties[indicator];
@@ -120,7 +120,7 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
             if (indicator === 'Neighborhood') {
               // Try both cases of the property name
               const value = e.features![0].properties['dc_hpn_name'] || e.features![0].properties['DC_HPN_NAME'];
-              console.log('Neighborhood value on click:', value);
+              console.log('Neighborhood value on click:', value); // Debug log for neighborhood on click
               clickData[indicator] = value || 'Unknown';
             } else {
               const value = e.features![0].properties[indicator];
