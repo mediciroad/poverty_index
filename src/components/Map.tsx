@@ -17,6 +17,39 @@ interface CensusTractProperties {
   [key: string]: any;
 }
 
+// List of valid columns that match the backend
+const VALID_COLUMNS = [
+  'poverty_rate',
+  'median_income',
+  'population',
+  'total_population',
+  'below_poverty_level',
+  'at_or_above_poverty_level',
+  'total_population_one_race',
+  'white_alone',
+  'black_or_african_american_alone',
+  'american_indian_alaska_native_alone',
+  'asian_alone',
+  'native_hawaiian_pacific_islander_alone',
+  'some_other_race_alone',
+  'two_or_more_races',
+  'household_relationship',
+  'family_type_children',
+  'educational_attainment',
+  'poverty_by_family_type',
+  'disability_sex_age',
+  'household_income',
+  'food_stamps',
+  'food_stamps_snap',
+  'employment_16_plus',
+  'occupants_per_room',
+  'rooms_in_units',
+  'housing_cost_percentage',
+  'health_insurance',
+  'internet_subscriptions',
+  'field_bachelors'
+];
+
 const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<mapboxgl.Map | null>(null);
@@ -30,9 +63,17 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
     try {
       setLoading(true);
       
+      // Filter out invalid columns before sending request
+      const validIndicators = selectedIndicators.filter(indicator => VALID_COLUMNS.includes(indicator));
+      
+      if (validIndicators.length === 0) {
+        toast.error('Please select valid indicators');
+        return;
+      }
+
       const { data: response, error } = await supabase.functions.invoke('get-census-data', {
         body: {
-          selectedColumns: selectedIndicators,
+          selectedColumns: validIndicators,
           selections: []
         }
       });
