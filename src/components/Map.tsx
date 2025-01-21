@@ -6,6 +6,7 @@ import { MapControls } from './map/MapControls';
 import { MapLayers } from './map/MapLayers';
 import { MapInteractions } from './map/MapInteractions';
 import { MapDataFetcher } from './map/MapDataFetcher';
+import { MapLegend } from './map/MapLegend';
 
 interface MapProps {
   selectedIndicators?: string[];
@@ -73,6 +74,7 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
             map={mapInstance.current}
             selectedIndicators={selectedIndicators}
           />
+          <MapLegend selectedIndicators={selectedIndicators} />
         </>
       )}
     </div>
