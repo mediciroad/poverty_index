@@ -32,20 +32,20 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
         { hover: true }
       );
 
-      // Create or update popup
+      // Create or update popup with improved styling
       if (e.features[0].properties) {
         const neighborhood = e.features[0].properties['dc_hpn_name'] || e.features[0].properties['DC_HPN_NAME'] || 'Unknown';
         
         if (!popupRef.current) {
           popupRef.current = new mapboxgl.Popup({
             closeButton: false,
-            className: 'bg-background/80 backdrop-blur-sm px-2 py-1 rounded shadow-lg'
+            className: 'bg-background/80 backdrop-blur-sm px-2 py-1 rounded shadow-lg text-foreground'
           });
         }
         
         popupRef.current
           .setLngLat(e.lngLat)
-          .setHTML(`<div class="text-sm font-medium">${neighborhood}</div>`)
+          .setHTML(`<div class="text-sm font-medium text-foreground">${neighborhood}</div>`)
           .addTo(map);
       }
 
@@ -200,7 +200,6 @@ export const MapInteractions = ({ map, onHoverData, selectedIndicators }: MapInt
       map.off('mouseenter', 'dc-census-tracts-fill', () => {});
       map.off('mouseleave', 'dc-census-tracts-fill', () => {});
       
-      // Clean up popup
       if (popupRef.current) {
         popupRef.current.remove();
         popupRef.current = null;
