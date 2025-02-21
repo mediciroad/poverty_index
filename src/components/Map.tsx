@@ -8,8 +8,9 @@ import { MapLayers } from './map/MapLayers';
 import { MapInteractions } from './map/MapInteractions';
 import { MapDataFetcher } from './map/MapDataFetcher';
 import { MapLegend } from './map/MapLegend';
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface MapProps {
   selectedIndicators?: string[];
@@ -28,28 +29,18 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
         return;
       }
 
-      // Log container dimensions
-      console.log('Map container dimensions:', {
-        width: mapContainer.current.offsetWidth,
-        height: mapContainer.current.offsetHeight,
-        clientWidth: mapContainer.current.clientWidth,
-        clientHeight: mapContainer.current.clientHeight
-      });
-
       // Check if WebGL is supported
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
       
       if (!gl) {
-        setMapError('WebGL is not supported in your browser. Please enable hardware acceleration or try a different browser.');
+        setMapError('webgl-not-supported');
         return;
       }
 
       try {
-        console.log('Initializing map...');
         mapboxgl.accessToken = 'pk.eyJ1IjoiY2NsYXJrZTQxMSIsImEiOiJjbGczdHBnN3owYjZwM21yM2M0YzkwaXYxIn0.ssNi-lo4rhCOj5wQQ6_RTQ';
         
-        // If there's an existing map instance, remove it
         if (mapInstance.current) {
           mapInstance.current.remove();
           mapInstance.current = null;
@@ -58,10 +49,10 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
         const map = new mapboxgl.Map({
           container: mapContainer.current,
           style: 'mapbox://styles/mapbox/dark-v11',
-          center: [-77.0369, 38.9072], // Washington DC coordinates
+          center: [-77.0369, 38.9072],
           zoom: 11.5,
           pitch: 45,
-          failIfMajorPerformanceCaveat: false,
+          failIfMajorPerformanceCaveat: true,
           preserveDrawingBuffer: true
         });
 
@@ -69,21 +60,11 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
           console.log('Map loaded successfully');
           mapInstance.current = map;
           setMapError(null);
-
-          // Force a resize after map load
-          setTimeout(() => {
-            map.resize();
-            console.log('Map resized');
-          }, 100);
         });
 
         map.on('error', (e) => {
           console.error('Map error:', e);
           setMapError('Error loading map: ' + e.error.message);
-        });
-
-        map.on('styledata', () => {
-          console.log('Map style loaded');
         });
 
       } catch (error) {
@@ -97,8 +78,7 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
       }
     };
 
-    // Add a small delay to ensure container is properly sized
-    setTimeout(initMap, 0);
+    initMap();
 
     return () => {
       if (mapInstance.current) {
@@ -108,7 +88,39 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
     };
   }, []);
 
-  if (mapError) {
+  const getHelpContent = () => {
+    if (mapError === 'webgl-not-supported') {
+      return (
+        <Alert variant="destructive" className="m-4">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>WebGL is not supported in your browser</AlertTitle>
+          <AlertDescription className="mt-2">
+            <p className="mb-4">This could be because:</p>
+            <ul className="list-disc pl-6 mb-4 space-y-2">
+              <li>Hardware acceleration is disabled in your browser</li>
+              <li>Your graphics drivers need to be updated</li>
+              <li>Your browser doesn't support WebGL</li>
+            </ul>
+            <p className="mb-4">To fix this:</p>
+            <ol className="list-decimal pl-6 space-y-2">
+              <li>Enable hardware acceleration in your browser settings</li>
+              <li>Update your graphics drivers</li>
+              <li>Try a different modern browser (Chrome, Firefox, or Edge)</li>
+            </ol>
+            <div className="mt-4">
+              <Button
+                variant="outline"
+                onClick={() => window.location.reload()}
+                className="mr-2"
+              >
+                Reload page
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      );
+    }
+
     return (
       <Alert variant="destructive" className="m-4">
         <AlertCircle className="h-4 w-4" />
@@ -117,14 +129,18 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
         </AlertDescription>
       </Alert>
     );
+  };
+
+  if (mapError) {
+    return getHelpContent();
   }
 
   return (
-    <div className="relative w-full h-full min-h-[400px] bg-secondary/5"> {/* Added min-height and background */}
+    <div className="relative w-full h-full min-h-[400px] bg-secondary/5">
       <div 
         ref={mapContainer} 
         className="absolute inset-0 rounded-lg shadow-lg"
-        style={{ minHeight: '400px' }} // Ensure minimum height
+        style={{ minHeight: '400px' }}
       />
       
       {mapInstance.current && (
