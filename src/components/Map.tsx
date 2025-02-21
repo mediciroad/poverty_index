@@ -22,7 +22,13 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
   const [mapError, setMapError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!mapContainer.current) return;
+    // Log container dimensions
+    if (mapContainer.current) {
+      console.log('Map container dimensions:', {
+        width: mapContainer.current.offsetWidth,
+        height: mapContainer.current.offsetHeight
+      });
+    }
 
     // Check if WebGL is supported
     const canvas = document.createElement('canvas');
@@ -43,13 +49,13 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
       mapboxgl.accessToken = 'pk.eyJ1IjoiY2NsYXJrZTQxMSIsImEiOiJjbGczdHBnN3owYjZwM21yM2M0YzkwaXYxIn0.ssNi-lo4rhCOj5wQQ6_RTQ';
       
       const map = new mapboxgl.Map({
-        container: mapContainer.current,
+        container: mapContainer.current!,
         style: 'mapbox://styles/mapbox/dark-v11',
         center: [-77.0369, 38.9072], // Washington DC coordinates
         zoom: 11.5,
         pitch: 45,
-        failIfMajorPerformanceCaveat: false, // Allow fallback to lower performance
-        preserveDrawingBuffer: true // Helps with certain WebGL contexts
+        failIfMajorPerformanceCaveat: false,
+        preserveDrawingBuffer: true
       });
 
       map.on('load', () => {
@@ -61,6 +67,15 @@ const Map = ({ selectedIndicators = [], onHoverData }: MapProps) => {
       map.on('error', (e) => {
         console.error('Map error:', e);
         setMapError('Error loading map: ' + e.error.message);
+      });
+
+      // Debug: log style loading status
+      map.on('styleimagemissing', (e) => {
+        console.warn('Missing map style image:', e.id);
+      });
+
+      map.on('styledata', () => {
+        console.log('Map style loaded');
       });
 
     } catch (error) {

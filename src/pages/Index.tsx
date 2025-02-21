@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -26,7 +27,7 @@ const Index = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-3rem)] bg-background overflow-hidden"> {/* Added overflow-hidden */}
+    <div className="flex h-[calc(100vh-3rem)] bg-background"> {/* Removed overflow-hidden */}
       {/* Top bar with Add Indicator and Selected Indicators */}
       <div className="fixed top-12 left-0 right-0 z-50 bg-card border-b border-border">
         <div className="flex items-center p-2 gap-4">
@@ -125,8 +126,8 @@ const Index = () => {
         )}
       </div>
 
-      <div className="flex-1 mt-[4.5rem]">
-        <div className="h-full">
+      <div className="flex-1 mt-[4.5rem] relative"> {/* Added relative positioning */}
+        <div className="absolute inset-0"> {/* Added absolute positioning for full height */}
           <Map 
             selectedIndicators={selectedIndicators}
             onHoverData={setHoverData}
