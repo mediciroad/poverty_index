@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,12 +7,14 @@ import { VALID_COLUMNS, METRICS, INDICATORS } from '../constants';
 
 export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[]) => {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchAndUpdateData = async () => {
     if (!map) return;
     
     try {
       setLoading(true);
+      setError(null);
       
       const validIndicators = selectedIndicators.filter(indicator => 
         VALID_COLUMNS.includes(indicator)
@@ -30,22 +33,26 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
       const columnsToFetch = [...selectedMetrics, ...selectedIndicatorsOnly];
       console.log('Fetching columns:', columnsToFetch);
 
-      const { data: response, error } = await supabase.functions.invoke('get-census-data', {
+      const { data: response, error: supabaseError } = await supabase.functions.invoke('get-census-data', {
         body: {
           selectedColumns: columnsToFetch,
           selections: []
         }
       });
 
-      if (error) {
-        console.error('Supabase function error:', error);
-        throw error;
+      if (supabaseError) {
+        console.error('Supabase function error:', supabaseError);
+        setError('Database connection error. Please try again later.');
+        toast.error('Failed to connect to the database');
+        throw supabaseError;
       }
 
       console.log('Raw response from Supabase:', response);
       
       if (!response?.data?.features) {
         console.error('Invalid response structure:', response);
+        setError('Invalid data received from the server');
+        toast.error('Data format error');
         throw new Error('Invalid response structure');
       }
 
@@ -82,15 +89,17 @@ export const useMapData = (map: mapboxgl.Map | null, selectedIndicators: string[
         console.log('Map source updated successfully');
       } else {
         console.error('Source not found or invalid');
+        setError('Map source error');
       }
 
     } catch (error) {
       console.error('Error fetching data:', error);
+      setError(error instanceof Error ? error.message : 'Failed to update map data');
       toast.error('Failed to update map data');
     } finally {
       setLoading(false);
     }
   };
 
-  return { loading, fetchAndUpdateData };
+  return { loading, error, fetchAndUpdateData };
 };
