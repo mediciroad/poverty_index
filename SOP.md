@@ -1,5 +1,5 @@
 # Standard Operating Procedure (SOP)
-## DC Census Data Visualization Application
+## DC Multidimensional Poverty Index (MPI) Visualization Application
 
 ---
 
@@ -22,14 +22,27 @@
 
 ## Project Overview
 
-This application is a **DC Census Data Visualization Platform** built to display demographic and socioeconomic data for Washington DC census tracts on an interactive map. Users can:
-- View census tract boundaries on a Mapbox map
-- Select different demographic indicators to visualize
-- See color-coded choropleth maps based on data values
-- Interact with map features to view detailed statistics
-- Upload CSV files with census data
+This application is a **DC Multidimensional Poverty Index (MPI) Visualization Platform** built to display and analyze poverty indicators across Washington DC census tracts through an interactive mapping interface. The Multidimensional Poverty Index goes beyond traditional income-based poverty measures by incorporating multiple dimensions of deprivation including education, health, living standards, and economic security.
 
-**Primary Use Case**: Data exploration and visualization for DC demographic research, policy analysis, and community planning.
+### Application Capabilities:
+- View census tract boundaries on an interactive 3D Mapbox map
+- Select and visualize multiple poverty-related indicators simultaneously
+- Display color-coded choropleth maps showing intensity of deprivation across dimensions
+- Interact with map features to view detailed multidimensional poverty statistics
+- Compare multiple indicators to understand interconnected aspects of poverty
+- Upload CSV files with census data for custom analysis
+
+### Multidimensional Poverty Indicators:
+The application tracks poverty across multiple dimensions:
+- **Economic**: Household income, poverty levels, food stamp usage
+- **Education**: Educational attainment, bachelor's degree rates
+- **Health**: Health insurance coverage, disability statistics
+- **Housing**: Housing costs, occupancy rates, room availability
+- **Infrastructure**: Internet access, basic living conditions
+- **Family Structure**: Household relationships, family composition
+- **Employment**: Employment rates for population 16+
+
+**Primary Use Case**: Comprehensive poverty analysis and visualization for DC policymakers, researchers, community organizations, and social service providers. Enables identification of areas experiencing multiple forms of deprivation simultaneously, supporting targeted intervention strategies and resource allocation.
 
 ---
 
